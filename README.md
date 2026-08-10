@@ -64,11 +64,11 @@
 4. **Environment Variables:**
    Create a `.env` file in the root directory and configure your Aiven MySQL database and Flask secrets:
    ```env
-   DB_HOST=your-aiven-mysql-host
-   DB_USER=your-db-username
-   DB_PASSWORD=your-db-password
-   DB_NAME=kisan_setu
-   FLASK_SECRET_KEY=your_secret_key
+   DB_HOST="host name"
+   DB_PORT=port
+   DB_USER=avnadmin
+   DB_PASSWORD="mysql password"
+   DB_NAME=defaultdb
    ```
 
 5. **Run the Application:**
