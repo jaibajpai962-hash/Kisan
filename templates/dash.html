@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KISAN SETU — Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* ========== Design tokens ========== */
+  :root{
+    --bg:#f4f6f9;
+    --surface:#ffffff;
+    --surface-alt:#eef1f6;
+    --text:#1b2430;
+    --text-muted:#5b6472;
+    --border:#e2e6ec;
+
+    --accent:#0d9488;
+    --accent-dark:#0f766e;
+    --accent-soft:#e3fbf7;
+    --accent-contrast:#ffffff;
+
+    --info:#2563eb;       --info-soft:#eaf1ff;
+    --success:#16a34a;    --success-soft:#eafaf0;
+    --warning:#d97706;    --warning-soft:#fff6e8;
+    --danger:#dc2626;     --danger-soft:#fdecec;
+
+    --radius-sm:8px;
+    --radius-md:12px;
+    --radius-lg:20px;
+
+    --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+    --shadow-md:0 6px 16px rgba(16,24,40,.08);
+    --shadow-lg:0 16px 40px rgba(16,24,40,.14);
+
+    --font-display:'Space Grotesk', 'Inter', sans-serif;
+    --font-body:'Inter', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+
+    --header-h:64px;
+    --weather-w:320px;
+    --transition:0.28s cubic-bezier(.4,0,.2,1);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:var(--font-body);
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:var(--font-display); letter-spacing:-.01em; }
+  button{ font-family:inherit; }
+  ul{ list-style:none; }
+  a{ color:inherit; }
+
+  button:focus-visible,
+  a:focus-visible{
+    outline:2px solid var(--accent-dark);
+    outline-offset:2px;
+  }
+
+  /* ========== HEADER ========== */
+  header{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:1rem;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:0.75rem 1.5rem;
+    position:sticky;
+    top:0;
+    z-index:200;
+  }
+  .header-left{ display:flex; align-items:center; gap:0.75rem; min-width:0; }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+    text-decoration:none;
+    color:var(--text);
+    white-space:nowrap;
+  }
+  .brand-mark{
+    width:30px; height:30px;
+    border-radius:9px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-dark));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:var(--font-display); font-weight:700; font-size:.95rem;
+    flex-shrink:0;
+  }
+  .brand-name{ font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
+
+  #toggle-weather{
+    display:flex; align-items:center; gap:0.4rem;
+    background:var(--surface-alt);
+    border:1px solid transparent;
+    border-radius:999px;
+    padding:0.4rem 0.85rem 0.4rem 0.6rem;
+    font-size:0.85rem;
+    font-weight:500;
+    color:var(--text);
+    cursor:pointer;
+    transition:background var(--transition), color var(--transition);
+    white-space:nowrap;
+  }
+  #toggle-weather:hover{ background:var(--accent-soft); }
+  #toggle-weather.active{ background:var(--accent); color:var(--accent-contrast); }
+  #toggle-weather .icon{ font-size:1rem; line-height:1; }
+
+  .header-center{ display:flex; gap:0.4rem; background:var(--surface-alt); padding:0.3rem; border-radius:999px; }
+  .header-center button{
+    padding:0.45rem 1rem;
+    border:none;
+    background:transparent;
+    border-radius:999px;
+    font-size:0.85rem;
+    font-weight:500;
+    color:var(--text-muted);
+    cursor:pointer;
+    transition:background var(--transition), color var(--transition);
+    white-space:nowrap;
+  }
+  .header-center button:hover{ color:var(--text); }
+  .header-center button.is-active{ background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm); }
+
+  .header-right{ display:flex; justify-content:flex-end; }
+  #logout-btn{
+    padding:0.5rem 1.1rem;
+    border:1px solid var(--border);
+    background:var(--surface);
+    border-radius:999px;
+    font-size:0.85rem;
+    font-weight:500;
+    color:var(--text);
+    cursor:pointer;
+    transition:background var(--transition), border-color var(--transition), color var(--transition);
+  }
+  #logout-btn:hover{ background:var(--danger-soft); border-color:var(--danger); color:var(--danger); }
+
+  /* ========== APP SHELL: weather rail + content, side by side, below header ========== */
+  .app-shell{
+    display:flex;
+    align-items:stretch;
+    min-height:calc(100vh - var(--header-h));
+  }
+
+  /* WEATHER RAIL — lives below the header, spans the full remaining page length,
+     never the page width. Collapsed to 0 width so it never overlaps content. */
+  #weather-panel{
+    width:0;
+    overflow:hidden;
+    flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    transition:width var(--transition);
+  }
+  #weather-panel.open{ width:var(--weather-w); }
+  .weather-inner{
+    width:var(--weather-w);
+    height:100%;
+    display:flex;
+    flex-direction:column;
+  }
+  .weather-hero{
+    background:linear-gradient(160deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:#fff;
+    padding:1.5rem 1.25rem;
+  }
+  .weather-hero-top{ display:flex; align-items:center; justify-content:space-between; }
+  .weather-hero h2{ font-size:1.05rem; font-weight:600; }
+  #close-weather{
+    width:28px; height:28px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    font-size:0.95rem;
+    line-height:1;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background var(--transition);
+  }
+  #close-weather:hover{ background:rgba(255,255,255,.32); }
+  .weather-hero-sub{ margin-top:0.35rem; font-size:0.8rem; color:rgba(255,255,255,.85); }
+
+  #forecast-list{
+    flex:1;
+    overflow-y:auto;
+    padding:0.5rem 0.75rem 1rem;
+  }
+  .forecast-row{
+    display:grid;
+    grid-template-columns:2.6rem 1fr auto;
+    align-items:center;
+    gap:0.6rem;
+    padding:0.65rem 0.5rem;
+    border-bottom:1px solid var(--border);
+  }
+  .forecast-row:last-child{ border-bottom:none; }
+  .f-icon{ font-size:1.35rem; text-align:center; }
+  .f-day{ font-size:0.85rem; font-weight:600; }
+  .f-desc{ font-size:0.75rem; color:var(--text-muted); }
+  .f-range{ font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted); text-align:right; white-space:nowrap; }
+  .f-bar-track{
+    position:relative;
+    height:4px;
+    background:var(--surface-alt);
+    border-radius:999px;
+    margin-top:0.4rem;
+    grid-column:1 / -1;
+  }
+  .f-bar-fill{
+    position:absolute; top:0; height:100%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--accent), var(--warning));
+  }
+  .weather-status{ padding:1rem; font-size:0.85rem; color:var(--text-muted); }
+
+  /* ========== CONTENT COLUMN ========== */
+  .content-col{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ALERTS */
+  #alerts-bar{
+    padding:1rem 1.5rem 0.25rem;
+    display:flex;
+    flex-direction:column;
+    gap:0.6rem;
+  }
+  .alert{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:0.6rem;
+    padding:0.75rem 2.5rem 0.75rem 0.9rem;
+    border-radius:var(--radius-md);
+    border:1px solid var(--border);
+    background:var(--surface);
+    box-shadow:var(--shadow-sm);
+    font-size:0.88rem;
+    animation:alert-in .25s ease;
+  }
+  @keyframes alert-in{ from{ opacity:0; transform:translateY(-4px);} to{ opacity:1; transform:translateY(0);} }
+  .alert .icon{ flex-shrink:0; font-size:1rem; line-height:1.3; }
+  .alert.info{ background:var(--info-soft); border-color:#cfe0ff; }
+  .alert.success{ background:var(--success-soft); border-color:#c9f0d8; }
+  .alert.warning{ background:var(--warning-soft); border-color:#f7dfb0; }
+  .alert button{
+    position:absolute; top:0.55rem; right:0.6rem;
+    width:22px; height:22px;
+    border-radius:50%;
+    border:none;
+    background:rgba(0,0,0,.06);
+    font-size:0.9rem;
+    line-height:1;
+    cursor:pointer;
+    transition:background var(--transition);
+  }
+  .alert button:hover{ background:rgba(0,0,0,.14); }
+  .alerts-empty{
+    font-size:0.85rem;
+    color:var(--text-muted);
+    padding:0.75rem 0.25rem;
+  }
+
+  /* MAIN */
+  main{
+    flex:1;
+    padding:2rem 1.5rem 3.5rem;
+    display:flex;
+    justify-content:center;
+  }
+  .main-inner{ width:100%; max-width:640px; text-align:center; }
+  .welcome-eyebrow{ font-size:0.8rem; font-weight:600; color:var(--accent-dark); text-transform:uppercase; letter-spacing:.06em; }
+  .welcome-title{ font-size:1.7rem; margin-top:0.35rem; }
+  .welcome-sub{ margin-top:0.5rem; color:var(--text-muted); font-size:0.95rem; }
+
+  .tracker-card{
+    margin-top:2rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-md);
+    padding:2rem 1.5rem;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.35rem;
+  }
+  .tracker-card h3{ font-size:1.05rem; }
+  .tracker-card p{ font-size:0.85rem; color:var(--text-muted); margin-bottom:0.75rem; }
+
+  /* Dropdown — wrapped in a positioned container so the menu always
+     aligns to the button and never drifts over unrelated elements */
+  .tracker-dropdown{ position:relative; display:inline-block; }
+  #tracker-btn{
+    display:flex; align-items:center; gap:0.5rem;
+    padding:0.65rem 1.25rem;
+    font-size:0.92rem;
+    font-weight:600;
+    color:#fff;
+    background:var(--accent);
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:var(--shadow-sm);
+    transition:background var(--transition), transform var(--transition);
+  }
+  #tracker-btn:hover{ background:var(--accent-dark); }
+  #tracker-btn:active{ transform:scale(0.98); }
+  #tracker-btn .chevron{ transition:transform var(--transition); font-size:0.75rem; }
+  #tracker-btn[aria-expanded="true"] .chevron{ transform:rotate(180deg); }
+
+  #tracker-menu{
+    position:absolute;
+    top:calc(100% + 0.5rem);
+    left:50%;
+    transform:translateX(-50%);
+    width:230px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    box-shadow:var(--shadow-lg);
+    padding:0.4rem;
+    text-align:left;
+    z-index:150;
+    opacity:0;
+    visibility:hidden;
+    transform:translateX(-50%) translateY(-6px);
+    transition:opacity var(--transition), transform var(--transition), visibility var(--transition);
+  }
+  #tracker-menu.open{
+    opacity:1;
+    visibility:visible;
+    transform:translateX(-50%) translateY(0);
+  }
+  #tracker-menu li{
+    display:flex; align-items:center; gap:0.6rem;
+    padding:0.55rem 0.7rem;
+    border-radius:var(--radius-sm);
+    font-size:0.88rem;
+    cursor:pointer;
+    transition:background var(--transition);
+  }
+  #tracker-menu li:hover,
+  #tracker-menu li:focus-visible{ background:var(--accent-soft); }
+  #tracker-menu li .t-icon{ font-size:1rem; }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width:900px){
+    :root{ --weather-w:260px; }
+  }
+
+  @media (max-width:640px){
+    header{ grid-template-columns:1fr; row-gap:0.6rem; }
+    .header-left{ justify-content:space-between; }
+    .header-center{ order:3; justify-content:center; }
+    .header-right{ order:2; justify-content:flex-start; }
+    :root{ --weather-w:78vw; }
+    .weather-inner{ width:78vw; }
+    main{ padding:1.5rem 1rem 3rem; }
+    .tracker-card{ padding:1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- HEADER: brand + weather toggle | nav actions | logout -->
+  <header>
+    <div class="header-left">
+      <a href="/dash" class="brand">
+        <span class="brand-mark" aria-hidden="true">KS</span>
+        <span class="brand-name">KISAN SETU</span>
+      </a>
+      <button id="toggle-weather" aria-controls="weather-panel" aria-expanded="false" aria-label="Show weather forecast">
+        <span class="icon" aria-hidden="true">☀️</span> Weather
+      </button>
+    </div>
+
+    <nav class="header-center" aria-label="Primary">
+      <button type="button">Government</button>
+      <button type="button">Soils & Crops</button>
+      <button id="market-nav-btn" type="button">Market</button>
+    </nav>
+
+    <div class="header-right">
+      <button id="logout-btn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+
+    <!-- WEATHER PANEL: sits below the header, spans the full remaining
+         page length, fixed width so it never takes over the page width -->
+    <aside id="weather-panel" aria-hidden="true">
+      <div class="weather-inner">
+        <div class="weather-hero">
+          <div class="weather-hero-top">
+            <h2>7-Day Forecast</h2>
+            <button id="close-weather" aria-label="Close weather panel">✕</button>
+          </div>
+          <p class="weather-hero-sub">Lucknow, Uttar Pradesh</p>
+        </div>
+        <ul id="forecast-list" aria-live="polite"></ul>
+      </div>
+    </aside>
+
+    <div class="content-col">
+
+      <!-- ALERTS BAR -->
+      <section id="alerts-bar" role="region" aria-live="polite" aria-label="Alerts"></section>
+
+      <!-- MAIN CONTENT -->
+      <main>
+        <div class="main-inner">
+          <p class="welcome-eyebrow">Dashboard</p>
+          <h1 class="welcome-title">Welcome👋, Provider of Nations!</h1>
+          <p class="welcome-sub">Empowering your dedication with smart tech to harvest a better tomorrow.</p>
+
+          <div class="tracker-card">
+            <h3>Trackers</h3>
+            <p>Where hard work meets smart technology.</p>
+            <div class="tracker-dropdown">
+              <button id="tracker-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tracker-menu">
+                Select Tracker <span class="chevron" aria-hidden="true">▾</span>
+              </button>
+              <ul id="tracker-menu" aria-label="Tracker options" role="menu"></ul>
+            </div>
+          </div>
+
+          <div class="tracker-card" style="margin-top: 1rem;">
+            <h3>Marketplace</h3>
+            <p>Check latest mandi prices by state and district.</p>
+            <button id="open-marketplace-btn" type="button" style="padding:0.7rem 1.2rem; border:none; border-radius:999px; background:#0d9488; color:#fff; cursor:pointer; font-weight:600;">Open Marketplace</button>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    // ---------- Sample data (would come from a backend API) ----------
+    const sampleAlerts = [
+      { id:1, message:"ALERT: Soyabean Prices will go down this Season", type:"info" },
+      { id:2, message:"New SCHEME Launched by UP Government!", type:"success" },
+      { id:3, message:"HailStorm Incoming!!!, Be Ready in Few Hours!!", type:"warning" }
+    ];
+    const sampleTrackers = [
+      { id:1, name:"Soil $ Crop Tracker", url:"soil.html", icon:"🧑‍🌾🌾" },
+      { id:2, name:"Cultivation Tracker", url:"project.html", icon:"🌾🌽" },
+      { id:3, name:"Disease & Health Tracker", url:"habits.html", icon:"🪱🦗" }
+    ];
+    const alertIcons = { info:"ℹ️", success:"✅", warning:"⚠️" };
+
+    // ---------- Keep --header-h in sync so the weather rail's height
+    // calculation is always accurate, even if the header wraps on mobile ----------
+    const headerEl = document.querySelector('header');
+    function syncHeaderHeight(){
+      document.documentElement.style.setProperty('--header-h', headerEl.offsetHeight + 'px');
+    }
+    window.addEventListener('load', syncHeaderHeight);
+    window.addEventListener('resize', syncHeaderHeight);
+    syncHeaderHeight();
+
+    // ---------- ALERTS ----------
+    const alertsBar = document.getElementById('alerts-bar');
+
+    function renderEmptyAlertsState(){
+      if (alertsBar.querySelector('.alert')) return;
+      if (alertsBar.querySelector('.alerts-empty')) return;
+      const p = document.createElement('p');
+      p.className = 'alerts-empty';
+      p.textContent = "You're all caught up — no alerts.";
+      alertsBar.appendChild(p);
+    }
+
+    function loadAlerts(){
+      sampleAlerts.forEach(alert => {
+        const div = document.createElement('div');
+        div.className = 'alert ' + alert.type;
+        div.setAttribute('role', 'status');
+
+        const icon = document.createElement('span');
+        icon.className = 'icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = alertIcons[alert.type] || 'ℹ️';
+
+        const text = document.createElement('span');
+        text.textContent = alert.message;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.setAttribute('aria-label', 'Dismiss alert: ' + alert.message);
+        closeBtn.onclick = () => {
+          div.remove();
+          renderEmptyAlertsState();
+        };
+
+        div.appendChild(icon);
+        div.appendChild(text);
+        div.appendChild(closeBtn);
+        alertsBar.appendChild(div);
+      });
+      if (!sampleAlerts.length) renderEmptyAlertsState();
+    }
+
+    // ---------- WEATHER PANEL ----------
+    const weatherBtn = document.getElementById('toggle-weather');
+    const weatherPanel = document.getElementById('weather-panel');
+    const closeWeatherBtn = document.getElementById('close-weather');
+    let weatherLoaded = false;
+    let weatherOpen = false;
+
+    function setWeatherOpen(open){
+      weatherOpen = open;
+      weatherBtn.setAttribute('aria-expanded', String(open));
+      weatherBtn.classList.toggle('active', open);
+      weatherPanel.classList.toggle('open', open);
+      weatherPanel.setAttribute('aria-hidden', String(!open));
+      if (open && !weatherLoaded){
+        loadWeatherForecast();
+        weatherLoaded = true;
+      }
+    }
+    weatherBtn.addEventListener('click', () => setWeatherOpen(!weatherOpen));
+    closeWeatherBtn.addEventListener('click', () => setWeatherOpen(false));
+
+    function weatherInfo(code){
+      const map = {
+        0:['☀️','Clear sky'], 1:['🌤️','Mainly clear'], 2:['⛅','Partly cloudy'], 3:['☁️','Overcast'],
+        45:['🌫️','Fog'], 48:['🌫️','Depositing fog'],
+        51:['🌦️','Light drizzle'], 53:['🌦️','Drizzle'], 55:['🌦️','Dense drizzle'],
+        61:['🌧️','Slight rain'], 63:['🌧️','Rain'], 65:['🌧️','Heavy rain'],
+        71:['🌨️','Slight snow'], 73:['🌨️','Snow'], 75:['🌨️','Heavy snow'],
+        80:['🌦️','Rain showers'], 81:['🌦️','Rain showers'], 82:['⛈️','Violent showers'],
+        95:['⛈️','Thunderstorm'], 96:['⛈️','Thunderstorm, hail'], 99:['⛈️','Thunderstorm, hail']
+      };
+      return map[code] || ['🌡️','—'];
+    }
+    function parseDateLocal(str){
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function loadWeatherForecast(){
+      const list = document.getElementById('forecast-list');
+      const lat = 26.8467, lon = 80.9462; // Lucknow
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+                  `&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia/Kolkata`;
+
+      list.innerHTML = '<li class="weather-status">Loading forecast…</li>';
+
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          const mins = data.daily.temperature_2m_min;
+          const maxs = data.daily.temperature_2m_max;
+          const overallMin = Math.min(...mins);
+          const overallMax = Math.max(...maxs);
+          const span = overallMax - overallMin || 1;
+
+          list.innerHTML = '';
+          data.daily.time.forEach((date, idx) => {
+            const min = mins[idx], max = maxs[idx];
+            const [icon, desc] = weatherInfo(data.daily.weathercode[idx]);
+            const dayLabel = parseDateLocal(date).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+
+            const left = ((min - overallMin) / span) * 100;
+            const width = ((max - min) / span) * 100;
+
+            const li = document.createElement('li');
+            li.className = 'forecast-row';
+            li.innerHTML = `
+              <span class="f-icon" aria-hidden="true">${icon}</span>
+              <span>
+                <span class="f-day">${dayLabel}</span><br>
+                <span class="f-desc">${desc}</span>
+              </span>
+              <span class="f-range">${Math.round(min)}° – ${Math.round(max)}°</span>
+              <span class="f-bar-track"><span class="f-bar-fill" style="left:${left}%; width:${width}%"></span></span>
+            `;
+            list.appendChild(li);
+          });
+        })
+        .catch(err => {
+          list.innerHTML = '<li class="weather-status">Unable to load weather data right now.</li>';
+          console.error('Weather API error:', err);
+        });
+    }
+
+    // ---------- TRACKER DROPDOWN ----------
+    const trackerBtn = document.getElementById('tracker-btn');
+    const trackerMenu = document.getElementById('tracker-menu');
+
+    function loadTrackers(){
+      sampleTrackers.forEach(item => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'menuitem');
+        li.setAttribute('tabindex', '0');
+        li.innerHTML = `<span class="t-icon" aria-hidden="true">${item.icon}</span><span>${item.name}</span>`;
+        const go = () => { window.location.href = item.url; };
+        li.addEventListener('click', go);
+        li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        trackerMenu.appendChild(li);
+      });
+    }
+
+    function setTrackerOpen(open){
+      trackerBtn.setAttribute('aria-expanded', String(open));
+      trackerMenu.classList.toggle('open', open);
+    }
+
+    trackerBtn.addEventListener('click', () => {
+      setTrackerOpen(trackerBtn.getAttribute('aria-expanded') !== 'true');
+    });
+
+    document.addEventListener('click', event => {
+      if (!trackerBtn.contains(event.target) && !trackerMenu.contains(event.target)) {
+        setTrackerOpen(false);
+      }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape'){
+        setTrackerOpen(false);
+        if (weatherOpen) setWeatherOpen(false);
+      }
+    });
+
+    // ---------- INIT ----------
+    const marketNavBtn = document.getElementById('market-nav-btn');
+    const openMarketplaceBtn = document.getElementById('open-marketplace-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    if (marketNavBtn) {
+      marketNavBtn.addEventListener('click', () => {
+        window.location.href = '/marketplace';
+      });
+    }
+
+    if (openMarketplaceBtn) {
+      openMarketplaceBtn.addEventListener('click', () => {
+        window.location.href = '/marketplace';
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        window.location.href = '/';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAlerts();
+      loadTrackers();
+    });
+  </script>
+</body>
+</html>
