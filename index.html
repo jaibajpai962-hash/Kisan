@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Government Schemes — Farmer Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="identity-strip"></div>
+
+<header class="page-header">
+  <p class="page-header__eyebrow">Department of Agriculture &amp; Farmers Welfare</p>
+  <h1>🌾 Government Schemes</h1>
+  <p>Find government schemes and benefits that match your farming profile.</p>
+</header>
+
+<div class="search-shell">
+  <div class="search-box">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="searchInput" type="text" placeholder="Search government schemes… (name, benefit, crop, keyword)" autocomplete="off" />
+  </div>
+</div>
+
+<section class="filters">
+  <div class="filter-field">
+    <label for="filterLand">Land Size</label>
+    <select id="filterLand"></select>
+  </div>
+  <div class="filter-field">
+    <label for="filterState">State</label>
+    <select id="filterState"></select>
+  </div>
+  <div class="filter-field">
+    <label for="filterCategory">Farmer Category</label>
+    <select id="filterCategory"></select>
+  </div>
+  <div class="filter-field">
+    <label for="filterCrop">Crop</label>
+    <select id="filterCrop"></select>
+  </div>
+</section>
+
+<nav class="tabs">
+  <button class="tab is-active" data-type="all">All Schemes <span class="count">0</span></button>
+  <button class="tab" data-type="central">Central Schemes <span class="count">0</span></button>
+  <button class="tab" data-type="state">State Schemes <span class="count">0</span></button>
+  <button class="tab" data-type="crop">Crop-Specific Schemes <span class="count">0</span></button>
+</nav>
+
+<main class="results-shell">
+
+  <div id="recommendedBand" class="recommended-band">
+    <div class="section-heading">
+      <h2>⭐ Recommended for You</h2>
+      <span id="recommendedProfileChip" class="profile-chip"></span>
+    </div>
+    <p class="section-sub">Schemes that fully match your saved profile, ranked first.</p>
+    <div id="recommendedGrid" class="card-grid"></div>
+  </div>
+
+  <div class="section-heading">
+    <h2 id="resultsHeading">All Schemes</h2>
+  </div>
+  <p class="section-sub">Green checkmarks show criteria that match your profile. Amber flags need manual verification.</p>
+
+  <div id="resultsGrid" class="card-grid"></div>
+
+  <div id="emptyState" class="empty-state" style="display:none;">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9C9184" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <h3>No schemes match this search</h3>
+    <p>Try a different keyword, or clear a filter to see more results.</p>
+  </div>
+
+</main>
+
+<div id="modalOverlay" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button id="modalClose" class="modal-close" aria-label="Close details">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
