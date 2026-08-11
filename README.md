@@ -11,10 +11,12 @@
 * **User Accounts:** Sign up and log in using Name, Phone Number, and an optional Email address. Secure password management via `bcrypt` with a "Forgot Password" feature.
 * **Multilingual Support:** A global language dropdown selector at the top (EN, HI, MR, PB, etc.) ensures accessibility for farmers across different regions.
 
+
 ### 2. Central Farmer Dashboard
 * **Weather Forecast:** View localized weather forecasts for the next 7 days.
 * **Crop Progress Tracker (Hero Feature):** Monitor and track the lifecycle and health of your current crops.
 * **Quick Navigation:** Intuitive buttons to easily relocate to other vital modules of the application.
+
 
 ### 3. Government Schemes Portal
 * **Profile Parameter Bar:** Displays current user profile metrics (Land Size, State, Category) with an "Edit Profile" option for personalized results.
@@ -25,6 +27,7 @@
   * **Eligibility Checklist:** Green checkmarks for matched criteria (e.g., state matched, land size limits).
   * **Apply Now:** Direct links to official government application portals.
 
+
 ### 4. Soil Analysis & Crop Recommendation
 * **Smart Crop Finder:** Find the best crop suitable to grow based on non-scientific, easy-to-understand parameters: Location, Season, Crop Type preference, and basic visual Soil Tags (Black Soil, Sandy Soil, Clay).
 * **Plant Disease Detection:** 
@@ -32,17 +35,24 @@
   * Receive localized diagnosis output displaying the disease name.
   * Get actionable, region-specific organic remedies and chemical treatment steps in the farmer's chosen language.
 
+
 ### 5. Market Prices (Mandi Data)
 * **Real-Time Data:** Access wholesale market prices to make informed selling decisions and avoid middleman exploitation.
 * **Smart Filters:** Dropdowns to filter by State, District, and Specific Commodity/Crop.
 * **Market Data Table:** View detailed metrics including Mandi Name, Commodity, Minimum Price, Maximum Price, and Modal Price per Quintal.
 * **Price Trend Chart:** Dynamic line graph (powered by Chart.js) visualizing 30-day historical price trends for selected commodities.
 
+
 ## 🛠️ Tech Stack
 * **Frontend:** HTML5, CSS3, JavaScript (Vanilla), Chart.js
 * **Backend:** Python, Flask
 * **Database:** MySQL (Aiven)
 * **Key Python Libraries:** `python-dotenv` (environment management), `os`, `bcrypt` (secure password hashing)
+
+
+
+
+
 
 ## 💻 Local Setup & Installation
 
