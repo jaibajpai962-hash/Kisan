@@ -3,6 +3,8 @@
 ## Overview
 **Kisan Setu** is a comprehensive, multilingual web application built during a hackathon to empower farmers. It provides an all-in-one platform for tracking crop progress, discovering government schemes, getting localized agricultural advice, and accessing real-time market prices to reduce middleman exploitation.
 
+
+
 ## 🚀 Features
 
 ### 1. Authentication & Accessibility
