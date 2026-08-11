@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crop &amp; Soil Health Center | KISAN SETU</title>
+
+<!-- Fonts: Fraunces (earthy display serif) + Inter (body) + IBM Plex Mono (data/utility) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<!-- Chart.js — already part of the Kisan Setu stack -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<style>
+/* ============================================================
+   TOKENS — earthy, soil-strata palette for Kisan Setu
+   ============================================================ */
+:root{
+  --bg:            #F2F5E9;
+  --bg-soft:       #E8EEDA;
+  --surface:       #FFFFFF;
+  --surface-tint:  #FBFAF3;
+
+  --topsoil:       #5B3F2B;   /* organic layer  → Crop module   */
+  --topsoil-tint:  #EFE3D6;
+  --subsoil:       #9C6B3E;   /* mineral layer  → Soil module   */
+  --subsoil-tint:  #F2E4D2;
+  --bedrock:       #4B4737;   /* deep layer     → Disease module*/
+  --bedrock-tint:  #E7E5D8;
+
+  --leaf:          #3E6B3A;
+  --leaf-light:    #5B8C3E;
+  --gold:          #B8862E;
+  --gold-tint:     #F6E9CC;
+  --rust:          #A0402D;
+  --rust-tint:     #F5DDD5;
+
+  --text:          #2A2A20;
+  --text-muted:    #6C6653;
+  --border:        #DDD8C3;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+  --shadow-1: 0 1px 3px rgba(42,42,32,0.08), 0 1px 2px rgba(42,42,32,0.06);
+  --shadow-2: 0 8px 24px rgba(42,42,32,0.10);
+}
+
+*{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  line-height:1.5;
+}
+img{ max-width:100%; display:block; }
+button{ font-family:inherit; }
+a{ color:inherit; }
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+}
+
+/* Visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+  outline:3px solid var(--leaf-light);
+  outline-offset:2px;
+}
+
+/* ============================================================
+   TOP BAR — placeholder, meant to be swapped for the site header
+   ============================================================ */
+.topbar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.topbar-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:20px;
+  color:var(--topsoil);
+}
+.topbar-brand .leaf-mark{
+  width:28px; height:28px;
+  border-radius:50%;
+  background:linear-gradient(135deg, var(--leaf-light), var(--leaf));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:15px;
+}
+.topbar-crumb{
+  font-size:13px;
+  color:var(--text-muted);
+  font-family:var(--font-mono);
+}
+.topbar-crumb strong{ color:var(--text); font-weight:600; }
+.topbar-user{
+  display:flex; align-items:center; gap:10px;
+  font-size:14px; color:var(--text-muted);
+}
+.topbar-user .avatar{
+  width:32px; height:32px; border-radius:50%;
+  background:var(--gold-tint); color:var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:13px;
+}
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-head{
+  max-width:1360px;
+  margin:0 auto;
+  padding:32px 28px 8px;
+}
+.page-head-eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--leaf);
+  margin:0 0 6px;
+}
+.page-head h1{
+  font-family:var(--font-display);
+  font-size:clamp(28px, 3.4vw, 40px);
+  font-weight:600;
+  margin:0 0 6px;
+  color:var(--text);
+}
+.page-head p{
+  margin:0;
+  color:var(--text-muted);
+  font-size:15px;
+  max-width:640px;
+}
+
+/* Overview stat strip */
+.stat-strip{
+  max-width:1360px;
+  margin:22px auto 0;
+  padding:0 28px;
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:14px;
+}
+.stat-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-m);
+  padding:16px 18px;
+  box-shadow:var(--shadow-1);
+}
+.stat-card .stat-label{
+  font-size:12px;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  font-family:var(--font-mono);
+}
+.stat-card .stat-value{
+  font-family:var(--font-display);
+  font-size:28px;
+  font-weight:600;
+  margin-top:4px;
+  color:var(--text);
+}
+.stat-card .stat-value.ok{ color:var(--leaf); }
+.stat-card .stat-value.warn{ color:var(--gold); }
+.stat-card .stat-value.alert{ color:var(--rust); }
+.stat-card .stat-sub{ font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+/* ============================================================
+   PAGE SHELL — soil-strata side nav + content
+   ============================================================ */
+.page-shell{
+  max-width:1360px;
+  margin:0 auto;
+  padding:28px 28px 80px;
+  display:grid;
+  grid-template-columns:220px 1fr;
+  gap:26px;
+  align-items:start;
+}
+
+/* Signature element: vertical soil-strata navigation.
+   Each layer = one module, ordered top-soil → sub-soil → bedrock,
+   with a root-line that grows to the active layer. */
+.strata-nav{
+  position:sticky;
+  top:78px;
+  border-radius:var(--radius-l);
+  overflow:hidden;
+  box-shadow:var(--shadow-2);
+  border:1px solid var(--border);
+}
+.strata-btn{
+  position:relative;
+  width:100%;
+  text-align:left;
+  border:0;
+  cursor:pointer;
+  padding:20px 18px 20px 26px;
+  display:block;
+  color:#fff;
+  font-family:var(--font-body);
+  isolation:isolate;
+}
+.strata-btn + .strata-btn{ border-top:1px solid rgba(255,255,255,0.14); }
+.strata-btn[data-tab="crop"]{ background:linear-gradient(160deg, #6B4C34, var(--topsoil)); }
+.strata-btn[data-tab="soil"]{ background:linear-gradient(160deg, #B07E4C, var(--subsoil)); }
+.strata-btn[data-tab="disease"]{ background:linear-gradient(160deg, #5A5645, var(--bedrock)); }
+.strata-btn::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image:radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.4px);
+  background-size:9px 9px;
+  opacity:0.5;
+  z-index:-1;
+}
+.strata-btn .root-dot{
+  position:absolute; left:10px; top:50%; transform:translateY(-50%);
+  width:9px; height:9px; border-radius:50%;
+  background:rgba(255,255,255,0.35);
+  transition:background .15s ease, box-shadow .15s ease;
+}
+.strata-btn[aria-selected="true"] .root-dot{
+  background:#fff;
+  box-shadow:0 0 0 4px rgba(255,255,255,0.22);
+}
+.strata-nav::after{
+  /* the connecting root line running through all three layers */
+  content:"";
+  position:absolute;
+  left:14.5px; top:20px; bottom:20px;
+  width:2px;
+  background:rgba(255,255,255,0.25);
+  pointer-events:none;
+}
+.strata-btn .strata-icon{ font-size:18px; margin-bottom:6px; display:block; }
+.strata-btn .strata-title{ font-weight:600; font-size:15px; display:block; }
+.strata-btn .strata-sub{ font-size:11.5px; opacity:0.82; display:block; margin-top:2px; }
+.strata-btn[aria-selected="true"]{ padding-left:30px; }
+.strata-btn:not([aria-selected="true"]){ opacity:0.88; }
+.strata-btn:hover{ opacity:1; }
+
+/* ============================================================
+   CONTENT / TAB PANELS
+   ============================================================ */
+.content{ min-width:0; }
+.tab-panel{ display:none; }
+.tab-panel.active{ display:block; }
+
+.panel-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:18px;
+  flex-wrap:wrap;
+}
+.panel-head h2{
+  font-family:var(--font-display);
+  font-size:24px;
+  font-weight:600;
+  margin:0 0 4px;
+}
+.panel-head p{ margin:0; color:var(--text-muted); font-size:14px; }
+
+.btn{
+  border:0;
+  border-radius:999px;
+  padding:10px 18px;
+  font-size:13.5px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+.btn:active{ transform:scale(0.97); }
+.btn-primary{ background:var(--leaf); color:#fff; box-shadow:var(--shadow-1); }
+.btn-primary:hover{ background:#345C31; }
+.btn-secondary{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+.btn-secondary:hover{ background:var(--bg-soft); }
+.btn-ghost{ background:transparent; color:var(--leaf); padding:8px 4px; }
+.btn-danger-outline{ background:transparent; border:1px solid var(--rust); color:var(--rust); }
+
+/* Cards / grid */
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+  gap:16px;
+  margin-bottom:24px;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-m);
+  padding:18px;
+  box-shadow:var(--shadow-1);
+}
+.card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.crop-name{ font-family:var(--font-display); font-size:18px; font-weight:600; margin:0; }
+.crop-variety{ font-size:12.5px; color:var(--text-muted); margin:2px 0 0; }
+
+.badge{
+  font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;
+  text-transform:uppercase; letter-spacing:0.03em; white-space:nowrap;
+}
+.badge-healthy{ background:#E4EFDD; color:var(--leaf); }
+.badge-attention{ background:var(--gold-tint); color:var(--gold); }
+.badge-critical{ background:var(--rust-tint); color:var(--rust); }
+.badge-active{ background:var(--rust-tint); color:var(--rust); }
+.badge-treated{ background:var(--gold-tint); color:var(--gold); }
+.badge-resolved{ background:#E4EFDD; color:var(--leaf); }
+
+.meta-row{ font-size:13px; color:var(--text-muted); margin-top:10px; display:flex; gap:6px; }
+.meta-row strong{ color:var(--text); font-weight:600; }
+
+/* growth stage tracker */
+.stage-tracker{ margin-top:14px; }
+.stage-labels{ display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:5px; font-family:var(--font-mono); }
+.stage-track{ height:8px; background:var(--bg-soft); border-radius:999px; overflow:hidden; }
+.stage-fill{ height:100%; background:linear-gradient(90deg, var(--leaf-light), var(--leaf)); border-radius:999px; }
+
+.next-action{
+  margin-top:12px;
+  background:var(--bg-soft);
+  border-radius:var(--radius-s);
+  padding:9px 12px;
+  font-size:12.5px;
+  color:var(--text);
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+}
+
+/* Forms */
+.form-panel{
+  background:var(--surface-tint);
+  border:1px dashed var(--border);
+  border-radius:var(--radius-m);
+  padding:20px;
+  margin-bottom:24px;
+  display:none;
+}
+.form-panel.open{ display:block; }
+.form-panel h3{ margin:0 0 14px; font-family:var(--font-display); font-size:17px; }
+.form-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; }
+.field{ display:flex; flex-direction:column; gap:5px; }
+.field label{ font-size:12px; font-weight:600; color:var(--text-muted); }
+.field input, .field select, .field textarea{
+  border:1px solid var(--border);
+  border-radius:var(--radius-s);
+  padding:9px 10px;
+  font-size:13.5px;
+  font-family:inherit;
+  background:#fff;
+  color:var(--text);
+}
+.field textarea{ resize:vertical; min-height:60px; }
+.checklist{ display:flex; flex-wrap:wrap; gap:8px; }
+.checklist label{
+  display:flex; align-items:center; gap:6px;
+  border:1px solid var(--border); border-radius:999px;
+  padding:6px 12px; font-size:12.5px; cursor:pointer; background:#fff;
+}
+.form-actions{ margin-top:16px; display:flex; gap:10px; }
+
+/* Tables */
+.table-wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-m);
+  overflow:auto;
+  box-shadow:var(--shadow-1);
+  margin-bottom:24px;
+}
+table{ width:100%; border-collapse:collapse; font-size:13.5px; min-width:560px; }
+thead th{
+  text-align:left;
+  background:var(--bg-soft);
+  padding:11px 14px;
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  color:var(--text-muted);
+  font-family:var(--font-mono);
+  font-weight:600;
+}
+tbody td{ padding:11px 14px; border-top:1px solid var(--border); }
+tbody tr:hover{ background:var(--surface-tint); }
+
+/* Section title within a tab */
+.subsection-title{
+  font-family:var(--font-display);
+  font-size:17px;
+  font-weight:600;
+  margin:0 0 12px;
+}
+
+/* Two-column analytics layout for Soil / Disease tabs */
+.analytics-grid{
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:18px;
+  margin-bottom:24px;
+}
+.chart-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-m);
+  padding:18px;
+  box-shadow:var(--shadow-1);
+}
+.chart-card h3{ margin:0 0 12px; font-size:15px; font-family:var(--font-display); }
+.chart-canvas-wrap{ position:relative; height:220px; }
+
+/* Soil score gauge */
+.score-gauge{ display:flex; align-items:center; gap:18px; }
+.gauge-ring{ position:relative; width:104px; height:104px; flex:none; }
+.gauge-ring svg{ transform:rotate(-90deg); }
+.gauge-ring .gauge-track{ fill:none; stroke:var(--bg-soft); stroke-width:10; }
+.gauge-ring .gauge-fill{ fill:none; stroke:var(--leaf); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .5s ease; }
+.gauge-ring .gauge-num{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:24px; font-weight:600;
+}
+.gauge-copy{ font-size:13px; color:var(--text-muted); }
+.gauge-copy strong{ display:block; color:var(--text); font-size:14.5px; margin-bottom:2px; }
+
+.nutrient-bars{ margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+.nutrient-row{ display:grid; grid-template-columns:60px 1fr 46px; align-items:center; gap:10px; font-size:12.5px; }
+.nutrient-track{ height:7px; background:var(--bg-soft); border-radius:999px; overflow:hidden; }
+.nutrient-fill{ height:100%; border-radius:999px; }
+
+.recommend-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.recommend-list li{
+  display:flex; gap:10px; align-items:flex-start;
+  background:var(--bg-soft); border-radius:var(--radius-s); padding:10px 12px; font-size:13px;
+}
+.recommend-list li .dot{ width:7px; height:7px; border-radius:50%; background:var(--leaf); margin-top:6px; flex:none; }
+
+/* Disease alert banner */
+.alert-banner{
+  display:none;
+  align-items:center;
+  gap:12px;
+  background:var(--rust-tint);
+  border:1px solid #E3B7AB;
+  color:#7A2E1F;
+  border-radius:var(--radius-m);
+  padding:14px 18px;
+  margin-bottom:20px;
+  font-size:13.5px;
+}
+.alert-banner.show{ display:flex; }
+.alert-banner strong{ font-weight:700; }
+
+/* Disease library */
+.disease-library{ margin-top:6px; }
+.library-search{ margin-bottom:14px; max-width:340px; }
+.library-search input{
+  width:100%; padding:10px 12px; border-radius:999px; border:1px solid var(--border); font-size:13.5px;
+}
+.library-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
+.library-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-m);
+  padding:16px; box-shadow:var(--shadow-1);
+}
+.library-card h4{ margin:0 0 4px; font-family:var(--font-display); font-size:15.5px; }
+.library-card .crops-tag{ font-size:11.5px; color:var(--leaf); font-weight:600; margin-bottom:8px; font-family:var(--font-mono); }
+.library-card p{ margin:4px 0; font-size:12.5px; color:var(--text-muted); }
+.library-card p strong{ color:var(--text); }
+
+/* Empty state */
+.empty-state{
+  text-align:center; padding:40px 20px; color:var(--text-muted); font-size:13.5px;
+  background:var(--surface-tint); border:1px dashed var(--border); border-radius:var(--radius-m);
+}
+
+/* Responsive */
+@media (max-width: 860px){
+  .page-shell{ grid-template-columns:1fr; }
+  .strata-nav{
+    position:static;
+    display:flex;
+    flex-direction:row;
+    overflow-x:auto;
+  }
+  .strata-btn{ min-width:150px; }
+  .strata-nav::after{ display:none; }
+  .stat-strip{ grid-template-columns:repeat(2, 1fr); }
+  .analytics-grid{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP BAR (placeholder — replace with Kisan Setu's real header
+     / Jinja include so nav + session user render consistently)
+     ============================================================ -->
+<header class="topbar">
+  <div class="topbar-brand"><span class="leaf-mark">🌱</span> KISAN SETU</div>
+  <div class="topbar-crumb">Dashboard <span style="opacity:.5">/</span> <strong>Crop &amp; Soil Health Center</strong></div>
+  <div class="topbar-user">
+    <span id="topbarUserName">Farmer</span>
+    <span class="avatar" id="topbarAvatar">F</span>
+  </div>
+</header>
+
+<div class="page-head">
+  <p class="page-head-eyebrow">Crop &amp; Soil Health Center</p>
+  <h1>Keep every field healthy, fed, and disease-free</h1>
+  <p>Track how your crops are growing, what your soil needs, and catch disease early — all in one place, organised the way a field actually works: from the soil up.</p>
+</div>
+
+<!-- Overview stat strip -->
+<div class="stat-strip">
+  <div class="stat-card">
+    <div class="stat-label">Active Crops</div>
+    <div class="stat-value" id="statActiveCrops">–</div>
+    <div class="stat-sub">Across all plots</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Soil Health Score</div>
+    <div class="stat-value" id="statSoilScore">–</div>
+    <div class="stat-sub">Latest test, all plots avg.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Disease Alerts</div>
+    <div class="stat-value alert" id="statAlerts">–</div>
+    <div class="stat-sub">Needs attention now</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Tasks Due This Week</div>
+    <div class="stat-value warn" id="statTasks">–</div>
+    <div class="stat-sub">Irrigation, feeding, scouting</div>
+  </div>
+</div>
+
+<div class="page-shell">
+
+  <!-- ============================================================
+       SIGNATURE NAV — three soil strata, one per module
+       ============================================================ -->
+  <nav class="strata-nav" role="tablist" aria-label="Health center sections">
+    <button class="strata-btn" data-tab="crop" role="tab" aria-selected="true" aria-controls="tab-crop">
+      <span class="root-dot" aria-hidden="true"></span>
+      <span class="strata-icon" aria-hidden="true">🌾</span>
+      <span class="strata-title">Crop Management</span>
+      <span class="strata-sub">Growth &amp; field tasks</span>
+    </button>
+    <button class="strata-btn" data-tab="soil" role="tab" aria-selected="false" aria-controls="tab-soil">
+      <span class="root-dot" aria-hidden="true"></span>
+      <span class="strata-icon" aria-hidden="true">🧪</span>
+      <span class="strata-title">Soil Management</span>
+      <span class="strata-sub">Tests &amp; nutrients</span>
+    </button>
+    <button class="strata-btn" data-tab="disease" role="tab" aria-selected="false" aria-controls="tab-disease">
+      <span class="root-dot" aria-hidden="true"></span>
+      <span class="strata-icon" aria-hidden="true">🛡️</span>
+      <span class="strata-title">Disease Management</span>
+      <span class="strata-sub">Detect &amp; treat</span>
+    </button>
+  </nav>
+
+  <main class="content">
+
+    <!-- ============================================================
+         TAB 1 — CROP MANAGEMENT
+         ============================================================ -->
+    <section class="tab-panel active" id="tab-crop" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Crop Management</h2>
+          <p>Every crop you've sown, its growth stage, and what it needs next.</p>
+        </div>
+        <button class="btn btn-primary" id="btnToggleCropForm">+ Add Crop</button>
+      </div>
+
+      <form class="form-panel" id="cropForm">
+        <h3>Add a new crop</h3>
+        <div class="form-grid">
+          <div class="field"><label for="cropName">Crop name</label><input id="cropName" required placeholder="e.g. Wheat"></div>
+          <div class="field"><label for="cropVariety">Variety</label><input id="cropVariety" placeholder="e.g. HD-2967"></div>
+          <div class="field"><label for="cropPlot">Field / plot</label><input id="cropPlot" required placeholder="e.g. Field A"></div>
+          <div class="field"><label for="cropArea">Area (acres)</label><input id="cropArea" type="number" step="0.1" min="0" placeholder="2.0"></div>
+          <div class="field"><label for="cropSowDate">Sowing date</label><input id="cropSowDate" type="date" required></div>
+          <div class="field"><label for="cropStage">Current stage</label>
+            <select id="cropStage">
+              <option>Sowing</option><option>Germination</option><option selected>Vegetative</option>
+              <option>Flowering</option><option>Maturity</option><option>Harvest</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save crop</button>
+          <button type="button" class="btn btn-secondary" id="btnCancelCropForm">Cancel</button>
+        </div>
+      </form>
+
+      <div class="card-grid" id="cropGrid"></div>
+
+      <h3 class="subsection-title">Upcoming field tasks</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Crop</th><th>Task</th><th>Due</th><th>Status</th><th></th></tr></thead>
+          <tbody id="taskTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2 — SOIL MANAGEMENT
+         ============================================================ -->
+    <section class="tab-panel" id="tab-soil" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Soil Management</h2>
+          <p>Log soil tests, watch nutrient trends, and act on what your soil is telling you.</p>
+        </div>
+        <button class="btn btn-primary" id="btnToggleSoilForm">+ Log Soil Test</button>
+      </div>
+
+      <form class="form-panel" id="soilForm">
+        <h3>Log a soil test</h3>
+        <div class="form-grid">
+          <div class="field"><label for="soilPlot">Field / plot</label><input id="soilPlot" required placeholder="e.g. Field A"></div>
+          <div class="field"><label for="soilDate">Test date</label><input id="soilDate" type="date" required></div>
+          <div class="field"><label for="soilPh">pH level</label><input id="soilPh" type="number" step="0.1" min="0" max="14" required placeholder="6.8"></div>
+          <div class="field"><label for="soilN">Nitrogen (N)</label><select id="soilN"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+          <div class="field"><label for="soilP">Phosphorus (P)</label><select id="soilP"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+          <div class="field"><label for="soilK">Potassium (K)</label><select id="soilK"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+          <div class="field"><label for="soilOM">Organic matter (%)</label><input id="soilOM" type="number" step="0.1" min="0" placeholder="1.2"></div>
+          <div class="field"><label for="soilMoisture">Moisture (%)</label><input id="soilMoisture" type="number" step="1" min="0" max="100" placeholder="32"></div>
+          <div class="field"><label for="soilTexture">Soil texture</label>
+            <select id="soilTexture">
+              <option>Sandy</option><option>Sandy Loam</option><option selected>Loamy</option>
+              <option>Clay Loam</option><option>Clay</option><option>Silty</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save test</button>
+          <button type="button" class="btn btn-secondary" id="btnCancelSoilForm">Cancel</button>
+        </div>
+      </form>
+
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <h3>Latest soil profile</h3>
+          <div class="score-gauge">
+            <div class="gauge-ring">
+              <svg width="104" height="104" viewBox="0 0 104 104">
+                <circle class="gauge-track" cx="52" cy="52" r="44"></circle>
+                <circle class="gauge-fill" id="gaugeFill" cx="52" cy="52" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"></circle>
+              </svg>
+              <div class="gauge-num" id="gaugeNum">–</div>
+            </div>
+            <div class="gauge-copy">
+              <strong id="gaugePlotLabel">No tests logged yet</strong>
+              Soil Health Score, from pH balance, organic matter, and NPK levels.
+            </div>
+          </div>
+          <div class="nutrient-bars" id="nutrientBars"></div>
+        </div>
+
+        <div class="chart-card">
+          <h3>What your soil needs</h3>
+          <ul class="recommend-list" id="soilRecommendations"></ul>
+        </div>
+      </div>
+
+      <h3 class="subsection-title">Soil test history</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Plot</th><th>pH</th><th>N</th><th>P</th><th>K</th><th>Organic Matter</th><th>Moisture</th><th>Texture</th></tr></thead>
+          <tbody id="soilTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3 — FARM DISEASE MANAGEMENT
+         ============================================================ -->
+    <section class="tab-panel" id="tab-disease" role="tabpanel">
+      <div class="panel-head">
+        <div>
+          <h2>Farm Disease Management</h2>
+          <p>Report symptoms early, track treatment, and check the disease library before it spreads.</p>
+        </div>
+        <button class="btn btn-primary" id="btnToggleDiseaseForm">+ Report Symptom</button>
+      </div>
+
+      <div class="alert-banner" id="diseaseAlertBanner">
+        <span aria-hidden="true">⚠️</span>
+        <span><strong id="alertCountText">0 active alerts</strong> — these crops need attention now. Review the log below.</span>
+      </div>
+
+      <form class="form-panel" id="diseaseForm">
+        <h3>Report a symptom</h3>
+        <div class="form-grid">
+          <div class="field"><label for="diseaseCrop">Affected crop</label><input id="diseaseCrop" required placeholder="e.g. Sugarcane"></div>
+          <div class="field"><label for="diseaseDate">Date noticed</label><input id="diseaseDate" type="date" required></div>
+          <div class="field"><label for="diseaseSeverity">Severity</label>
+            <select id="diseaseSeverity"><option>Low</option><option selected>Medium</option><option>High</option></select>
+          </div>
+          <div class="field"><label for="diseasePhoto">Photo of the symptom (optional)</label><input id="diseasePhoto" type="file" accept="image/*"></div>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label>Symptoms observed</label>
+          <div class="checklist">
+            <label><input type="checkbox" value="Leaf spots"> Leaf spots</label>
+            <label><input type="checkbox" value="Yellowing"> Yellowing leaves</label>
+            <label><input type="checkbox" value="Wilting"> Wilting</label>
+            <label><input type="checkbox" value="Powdery coating"> Powdery coating</label>
+            <label><input type="checkbox" value="Pest visible"> Pest visible</label>
+            <label><input type="checkbox" value="Stunted growth"> Stunted growth</label>
+            <label><input type="checkbox" value="Stem/root rot"> Stem or root rot</label>
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label for="diseaseNotes">Notes</label>
+          <textarea id="diseaseNotes" placeholder="Anything else worth recording — where on the plant, how many plants affected, weather conditions..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Submit report</button>
+          <button type="button" class="btn btn-secondary" id="btnCancelDiseaseForm">Cancel</button>
+        </div>
+      </form>
+
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <h3>Reports by severity</h3>
+          <div class="chart-canvas-wrap"><canvas id="diseaseChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Log status</h3>
+          <ul class="recommend-list" id="diseaseStatusSummary"></ul>
+        </div>
+      </div>
+
+      <h3 class="subsection-title">Disease &amp; symptom log</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Crop</th><th>Diagnosis / Symptoms</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+          <tbody id="diseaseTableBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="subsection-title">Disease library</h3>
+      <div class="disease-library">
+        <div class="library-search">
+          <input type="search" id="librarySearch" placeholder="Search by disease or crop…">
+        </div>
+        <div class="library-grid" id="libraryGrid"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   BACKEND INTEGRATION NOTES (Flask + MySQL)
+   ------------------------------------------------------------
+   This file ships with sample data so the page is fully
+   demonstrable on its own. To wire it to Kisan Setu's real
+   backend, replace the three load*() functions and the three
+   form submit handlers below with calls to endpoints such as:
+
+     GET  /api/crops                 -> list crops for logged-in farmer
+     POST /api/crops                 -> add a crop
+     GET  /api/soil-tests            -> list soil tests
+     POST /api/soil-tests            -> add a soil test
+     GET  /api/disease-reports       -> list disease/symptom reports
+     POST /api/disease-reports       -> add a report (multipart if photo attached)
+
+   Each fetch is wrapped in try/catch and falls back to the
+   sample arrays below if the endpoint isn't reachable yet.
+   ============================================================ */
+
+const STAGES = ['Sowing','Germination','Vegetative','Flowering','Maturity','Harvest'];
+
+let crops = [
+  { id:1, name:'Wheat', variety:'HD-2967', plot:'Field A · 2.0 ac', sowingDate:'2025-11-15', stage:'Vegetative', health:'Healthy', nextAction:'Irrigation due in 3 days' },
+  { id:2, name:'Sugarcane', variety:'Co-0238', plot:'Field B · 1.5 ac', sowingDate:'2025-06-01', stage:'Maturity', health:'Needs Attention', nextAction:'Apply potash fertilizer this week' },
+  { id:3, name:'Mustard', variety:'Pusa Bold', plot:'Field C · 1.0 ac', sowingDate:'2025-10-20', stage:'Flowering', health:'Healthy', nextAction:'Pest scouting recommended' },
+];
+
+let tasks = [
+  { crop:'Wheat', task:'Irrigation — second round', due:'2026-08-14', status:'Pending' },
+  { crop:'Sugarcane', task:'Apply Potash (MOP)', due:'2026-08-13', status:'Pending' },
+  { crop:'Mustard', task:'Scout for aphids', due:'2026-08-16', status:'Pending' },
+  { crop:'Wheat', task:'Weeding', due:'2026-08-09', status:'Done' },
+];
+
+let soilTests = [
+  { date:'2026-07-20', plot:'Field A', ph:6.8, n:'Medium', p:'Low', k:'High', om:1.2, moisture:34, texture:'Loamy' },
+  { date:'2026-06-10', plot:'Field B', ph:5.9, n:'Low', p:'Medium', k:'Medium', om:0.8, moisture:28, texture:'Clay Loam' },
+  { date:'2026-05-02', plot:'Field C', ph:7.1, n:'High', p:'Medium', k:'Medium', om:1.6, moisture:31, texture:'Sandy Loam' },
+];
+
+let diseaseLog = [
+  { date:'2026-08-05', crop:'Sugarcane', diagnosis:'Red Rot (suspected)', severity:'High', status:'Active' },
+  { date:'2026-07-28', crop:'Wheat', diagnosis:'Yellow Rust', severity:'Medium', status:'Treated' },
+  { date:'2026-07-10', crop:'Mustard', diagnosis:'Aphid infestation', severity:'Low', status:'Resolved' },
+];
+
+const diseaseLibrary = [
+  { name:'Blast', crops:'Rice, Wheat', symptoms:'Diamond-shaped lesions with grey centres on leaves.', treatment:'Apply Tricyclazole; avoid excess nitrogen dosing.' },
+  { name:'Late Blight', crops:'Potato, Tomato', symptoms:'Dark, water-soaked patches; white mould underside.', treatment:'Copper-based fungicide; improve field drainage.' },
+  { name:'Powdery Mildew', crops:'Mustard, Peas, Grapes', symptoms:'White powdery coating across leaf surfaces.', treatment:'Sulphur dust spray; widen plant spacing for airflow.' },
+  { name:'Red Rot', crops:'Sugarcane', symptoms:'Reddening of internal stalk tissue, sour smell.', treatment:'Remove and burn infected clumps; plant resistant variety.' },
+  { name:'Yellow Rust', crops:'Wheat', symptoms:'Yellow-orange pustules in stripes along leaves.', treatment:'Propiconazole spray; prefer rust-resistant varieties.' },
+  { name:'Bacterial Wilt', crops:'Tomato, Brinjal, Potato', symptoms:'Sudden wilting of the plant despite moist soil.', treatment:'Rotate crops, remove infected plants, solarize soil.' },
+];
+
+/* ---------- helpers ---------- */
+const $ = (sel) => document.querySelector(sel);
+const $all = (sel) => document.querySelectorAll(sel);
+const levelToNum = (v) => ({ Low:30, Medium:65, High:95 }[v] ?? 50);
+const levelColor = (v) => ({ Low:'var(--rust)', Medium:'var(--gold)', High:'var(--leaf)' }[v] ?? 'var(--gold)');
+const badgeClass = (health) => health === 'Healthy' ? 'badge-healthy' : health === 'Critical' ? 'badge-critical' : 'badge-attention';
+const statusBadgeClass = (s) => s === 'Active' ? 'badge-active' : s === 'Treated' ? 'badge-treated' : 'badge-resolved';
+
+function soilScoreFor(test){
+  const phScore = 100 - Math.min(100, Math.abs(test.ph - 6.8) * 28);
+  const npkScore = (levelToNum(test.n) + levelToNum(test.p) + levelToNum(test.k)) / 3;
+  const omScore = Math.min(100, (test.om / 2.5) * 100);
+  return Math.round(phScore * 0.35 + npkScore * 0.45 + omScore * 0.20);
+}
+
+/* ---------- data loaders (swap for fetch() against Flask) ---------- */
+async function loadCrops(){
+  try{
+    const res = await fetch('/api/crops');
+    if(!res.ok) throw new Error('no endpoint yet');
+    crops = await res.json();
+  }catch(e){ /* using sample data — connect /api/crops when ready */ }
+}
+async function loadSoilTests(){
+  try{
+    const res = await fetch('/api/soil-tests');
+    if(!res.ok) throw new Error('no endpoint yet');
+    soilTests = await res.json();
+  }catch(e){ /* using sample data — connect /api/soil-tests when ready */ }
+}
+async function loadDiseaseReports(){
+  try{
+    const res = await fetch('/api/disease-reports');
+    if(!res.ok) throw new Error('no endpoint yet');
+    diseaseLog = await res.json();
+  }catch(e){ /* using sample data — connect /api/disease-reports when ready */ }
+}
+
+/* ---------- renderers ---------- */
+function renderOverview(){
+  $('#statActiveCrops').textContent = crops.length;
+  const latestScore = soilTests.length ? soilScoreFor(soilTests[0]) : null;
+  $('#statSoilScore').textContent = latestScore !== null ? latestScore : '–';
+  $('#statSoilScore').className = 'stat-value ' + (latestScore >= 70 ? 'ok' : latestScore >= 45 ? 'warn' : 'alert');
+  const activeAlerts = diseaseLog.filter(d => d.status === 'Active').length;
+  $('#statAlerts').textContent = activeAlerts;
+  const pendingTasks = tasks.filter(t => t.status === 'Pending').length;
+  $('#statTasks').textContent = pendingTasks;
+}
+
+function renderCrops(){
+  const grid = $('#cropGrid');
+  if(!crops.length){ grid.innerHTML = '<div class="empty-state">No crops added yet. Click "Add Crop" to log your first field.</div>'; return; }
+  grid.innerHTML = crops.map(c => {
+    const idx = STAGES.indexOf(c.stage);
+    const pct = Math.round(((idx + 1) / STAGES.length) * 100);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <p class="crop-name">${c.name}</p>
+            <p class="crop-variety">${c.variety || 'Variety not set'} · ${c.plot}</p>
+          </div>
+          <span class="badge ${badgeClass(c.health)}">${c.health}</span>
+        </div>
+        <div class="meta-row"><span>Sown</span><strong>${c.sowingDate}</strong></div>
+        <div class="stage-tracker">
+          <div class="stage-labels"><span>${c.stage}</span><span>${pct}%</span></div>
+          <div class="stage-track"><div class="stage-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="next-action">🔔 ${c.nextAction}</div>
+      </div>`;
+  }).join('');
+}
+
+function renderTasks(){
+  const body = $('#taskTableBody');
+  if(!tasks.length){ body.innerHTML = '<tr><td colspan="5">No tasks scheduled.</td></tr>'; return; }
+  body.innerHTML = tasks.map((t, i) => `
+    <tr>
+      <td>${t.crop}</td>
+      <td>${t.task}</td>
+      <td>${t.due}</td>
+      <td><span class="badge ${t.status === 'Done' ? 'badge-healthy' : 'badge-attention'}">${t.status}</span></td>
+      <td>${t.status === 'Pending' ? `<button class="btn btn-ghost" data-task-index="${i}">Mark done</button>` : ''}</td>
+    </tr>`).join('');
+  body.querySelectorAll('[data-task-index]').forEach(btn => {
+    btn.addEventListener('click', () => { tasks[+btn.dataset.taskIndex].status = 'Done'; renderTasks(); renderOverview(); });
+  });
+}
+
+function renderSoil(){
+  const latest = soilTests[0];
+  const gaugeFill = $('#gaugeFill');
+  const circumference = 276.5;
+  if(latest){
+    const score = soilScoreFor(latest);
+    gaugeFill.style.strokeDashoffset = circumference - (circumference * score / 100);
+    $('#gaugeNum').textContent = score;
+    $('#gaugePlotLabel').textContent = `${latest.plot} · ${latest.date}`;
+    $('#nutrientBars').innerHTML = [
+      ['pH', Math.round((latest.ph/14)*100), latest.ph, 'var(--leaf)'],
+      ['N', levelToNum(latest.n), latest.n, levelColor(latest.n)],
+      ['P', levelToNum(latest.p), latest.p, levelColor(latest.p)],
+      ['K', levelToNum(latest.k), latest.k, levelColor(latest.k)],
+      ['OM', Math.min(100, Math.round((latest.om/2.5)*100)), latest.om + '%', 'var(--leaf)'],
+    ].map(([label, pct, display, color]) => `
+      <div class="nutrient-row">
+        <span>${label}</span>
+        <div class="nutrient-track"><div class="nutrient-fill" style="width:${pct}%; background:${color}"></div></div>
+        <span style="text-align:right; font-family:var(--font-mono); color:var(--text-muted)">${display}</span>
+      </div>`).join('');
+
+    const recs = [];
+    if(latest.ph < 6.0) recs.push('Soil is acidic — apply agricultural lime to raise pH toward 6.5–7.0.');
+    if(latest.ph > 7.8) recs.push('Soil is alkaline — add organic compost or gypsum to help balance pH.');
+    if(latest.n === 'Low') recs.push('Nitrogen is low — top-dress with urea or a nitrogen-rich compost.');
+    if(latest.p === 'Low') recs.push('Phosphorus is low — apply DAP or rock phosphate before the next sowing.');
+    if(latest.k === 'Low') recs.push('Potassium is low — apply MOP (muriate of potash) to strengthen root growth.');
+    if(latest.om < 1.0) recs.push('Organic matter is low — add farmyard manure or green manure to improve soil structure.');
+    if(!recs.length) recs.push('Soil profile looks balanced. Keep up your current rotation and organic inputs.');
+    $('#soilRecommendations').innerHTML = recs.map(r => `<li><span class="dot"></span>${r}</li>`).join('');
+  }else{
+    $('#gaugeNum').textContent = '–';
+    $('#nutrientBars').innerHTML = '';
+    $('#soilRecommendations').innerHTML = '<li><span class="dot"></span>Log your first soil test to see recommendations here.</li>';
+  }
+
+  $('#soilTableBody').innerHTML = soilTests.length ? soilTests.map(t => `
+    <tr>
+      <td>${t.date}</td><td>${t.plot}</td><td>${t.ph}</td><td>${t.n}</td><td>${t.p}</td><td>${t.k}</td>
+      <td>${t.om}%</td><td>${t.moisture}%</td><td>${t.texture}</td>
+    </tr>`).join('') : '<tr><td colspan="9">No soil tests logged yet.</td></tr>';
+}
+
+let diseaseChartInstance = null;
+function renderDisease(){
+  const activeCount = diseaseLog.filter(d => d.status === 'Active').length;
+  $('#diseaseAlertBanner').classList.toggle('show', activeCount > 0);
+  $('#alertCountText').textContent = `${activeCount} active alert${activeCount === 1 ? '' : 's'}`;
+
+  $('#diseaseTableBody').innerHTML = diseaseLog.length ? diseaseLog.map(d => `
+    <tr>
+      <td>${d.date}</td><td>${d.crop}</td><td>${d.diagnosis}</td>
+      <td><span class="badge ${d.severity === 'High' ? 'badge-critical' : d.severity === 'Medium' ? 'badge-attention' : 'badge-healthy'}">${d.severity}</span></td>
+      <td><span class="badge ${statusBadgeClass(d.status)}">${d.status}</span></td>
+      <td></td>
+    </tr>`).join('') : '<tr><td colspan="6">No symptoms reported yet — your farm log is clear.</td></tr>';
+
+  const counts = { Active:0, Treated:0, Resolved:0 };
+  diseaseLog.forEach(d => { counts[d.status] = (counts[d.status]||0)+1; });
+  $('#diseaseStatusSummary').innerHTML = `
+    <li><span class="dot" style="background:var(--rust)"></span>${counts.Active} active — needs treatment</li>
+    <li><span class="dot" style="background:var(--gold)"></span>${counts.Treated} being treated</li>
+    <li><span class="dot" style="background:var(--leaf)"></span>${counts.Resolved} resolved</li>
+  `;
+
+  const sevCounts = { Low:0, Medium:0, High:0 };
+  diseaseLog.forEach(d => { sevCounts[d.severity] = (sevCounts[d.severity]||0)+1; });
+  const ctx = document.getElementById('diseaseChart');
+  if(diseaseChartInstance) diseaseChartInstance.destroy();
+  diseaseChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Low', 'Medium', 'High'],
+      datasets: [{ data: [sevCounts.Low, sevCounts.Medium, sevCounts.High], backgroundColor: ['#5B8C3E', '#B8862E', '#A0402D'], borderRadius: 6 }]
+    },
+    options: {
+      plugins:{ legend:{ display:false } },
+      scales:{ y:{ beginAtZero:true, ticks:{ precision:0 } } },
+      responsive:true, maintainAspectRatio:false
+    }
+  });
+}
+
+function renderLibrary(filter=''){
+  const q = filter.trim().toLowerCase();
+  const items = diseaseLibrary.filter(d => !q || d.name.toLowerCase().includes(q) || d.crops.toLowerCase().includes(q));
+  $('#libraryGrid').innerHTML = items.length ? items.map(d => `
+    <div class="library-card">
+      <h4>${d.name}</h4>
+      <div class="crops-tag">${d.crops}</div>
+      <p><strong>Symptoms:</strong> ${d.symptoms}</p>
+      <p><strong>Treatment:</strong> ${d.treatment}</p>
+    </div>`).join('') : '<div class="empty-state">No matches — try a different crop or disease name.</div>';
+}
+
+/* ---------- tab switching ---------- */
+$all('.strata-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $all('.strata-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+    btn.setAttribute('aria-selected', 'true');
+    $all('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- form toggles ---------- */
+function wireToggle(btnId, formId, cancelId){
+  $(btnId).addEventListener('click', () => $(formId).classList.toggle('open'));
+  $(cancelId).addEventListener('click', () => $(formId).classList.remove('open'));
+}
+wireToggle('#btnToggleCropForm', '#cropForm', '#btnCancelCropForm');
+wireToggle('#btnToggleSoilForm', '#soilForm', '#btnCancelSoilForm');
+wireToggle('#btnToggleDiseaseForm', '#diseaseForm', '#btnCancelDiseaseForm');
+
+/* ---------- form submissions ---------- */
+$('#cropForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const newCrop = {
+    id: Date.now(),
+    name: $('#cropName').value,
+    variety: $('#cropVariety').value,
+    plot: $('#cropPlot').value + ($('#cropArea').value ? ' · ' + $('#cropArea').value + ' ac' : ''),
+    sowingDate: $('#cropSowDate').value,
+    stage: $('#cropStage').value,
+    health: 'Healthy',
+    nextAction: 'No action scheduled yet',
+  };
+  // TODO: POST newCrop to /api/crops, then reload from server instead of pushing locally
+  crops.unshift(newCrop);
+  e.target.reset(); e.target.classList.remove('open');
+  renderCrops(); renderOverview();
+});
+
+$('#soilForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const newTest = {
+    date: $('#soilDate').value, plot: $('#soilPlot').value, ph: parseFloat($('#soilPh').value),
+    n: $('#soilN').value, p: $('#soilP').value, k: $('#soilK').value,
+    om: parseFloat($('#soilOM').value || 0), moisture: parseFloat($('#soilMoisture').value || 0),
+    texture: $('#soilTexture').value,
+  };
+  // TODO: POST newTest to /api/soil-tests, then reload from server instead of unshifting locally
+  soilTests.unshift(newTest);
+  e.target.reset(); e.target.classList.remove('open');
+  renderSoil(); renderOverview();
+});
+
+$('#diseaseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const symptoms = Array.from($all('#diseaseForm .checklist input:checked')).map(cb => cb.value);
+  const newReport = {
+    date: $('#diseaseDate').value, crop: $('#diseaseCrop').value,
+    diagnosis: symptoms.length ? symptoms.join(', ') : 'Pending analysis',
+    severity: $('#diseaseSeverity').value, status: 'Active',
+  };
+  // TODO: POST newReport (multipart/form-data if a photo is attached) to /api/disease-reports
+  diseaseLog.unshift(newReport);
+  e.target.reset(); e.target.classList.remove('open');
+  renderDisease(); renderOverview();
+});
+
+$('#librarySearch').addEventListener('input', (e) => renderLibrary(e.target.value));
+
+/* ---------- init ---------- */
+(async function init(){
+  await Promise.all([loadCrops(), loadSoilTests(), loadDiseaseReports()]);
+  renderOverview();
+  renderCrops();
+  renderTasks();
+  renderSoil();
+  renderDisease();
+  renderLibrary();
+})();
+</script>
+</body>
+</html>
