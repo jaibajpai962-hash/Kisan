@@ -6,7 +6,620 @@
 <title>Government Schemes — Farmer Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css" />
+<style>
+  /* -------------------------------------------------------------------------
+   Government Schemes module — design tokens
+   Palette grounded in the Indian agriculture calendar: parchment paper,
+   deep field green, ripened-wheat gold, and an official ledger blue.
+   ------------------------------------------------------------------------- */
+:root {
+  /* color */
+  --paper: #F7F4EA;
+  --paper-raised: #FFFFFF;
+  --ink: #2A2420;
+  --ink-soft: #6B5F52;
+  --ink-faint: #9C9184;
+  --line: #E4DCC9;
+
+  --green-deep: #1F5D3B;
+  --green-deep-hover: #184A2F;
+  --green-soft-bg: #E9F1E4;
+  --green-line: #BFD9C7;
+
+  --gold: #A3670E;
+  --gold-bg: #FBF0DC;
+
+  --blue-trust: #2C5C8A;
+  --blue-trust-bg: #E4EDF5;
+
+  --tan-state: #8A6A3C;
+  --tan-state-bg: #F1E9D9;
+
+  --leaf-crop: #3D7A5C;
+  --leaf-crop-bg: #E4F0E9;
+
+  --warn: #A15D0A;
+  --warn-bg: #FBF0DC;
+  --danger: #A6392F;
+  --danger-bg: #F7E7E4;
+
+  /* type */
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", monospace;
+
+  /* layout */
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 9px;
+  --shadow-card: 0 1px 2px rgba(42, 36, 32, 0.04), 0 8px 24px -12px rgba(42, 36, 32, 0.12);
+  --shadow-modal: 0 20px 60px -15px rgba(42, 36, 32, 0.35);
+  --max-width: 1180px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  padding-bottom: 64px;
+}
+
+img, svg { display: block; }
+
+a { color: inherit; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-trust);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* -------------------------------------------------------------------------
+   Top identity strip — a quiet nod to official/government context.
+   ------------------------------------------------------------------------- */
+.identity-strip {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #E4772E 0%, #E4772E 33%, #F7F4EA 33%, #F7F4EA 66%, var(--green-deep) 66%, var(--green-deep) 100%);
+  opacity: 0.9;
+}
+
+/* -------------------------------------------------------------------------
+   Header
+   ------------------------------------------------------------------------- */
+.page-header {
+  text-align: center;
+  padding: 44px 24px 8px;
+}
+
+.page-header__eyebrow {
+  font-family: var(--font-data);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-deep);
+  margin: 0 0 10px;
+}
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.page-header p {
+  margin: 12px auto 0;
+  max-width: 520px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* -------------------------------------------------------------------------
+   Search
+   ------------------------------------------------------------------------- */
+.search-shell {
+  max-width: 640px;
+  margin: 28px auto 0;
+  padding: 0 24px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--paper-raised);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 14px 20px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--green-deep);
+}
+
+.search-box svg { flex: none; color: var(--ink-faint); }
+
+.search-box input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 15.5px;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.search-box input::placeholder { color: var(--ink-faint); }
+
+/* -------------------------------------------------------------------------
+   Filters
+   ------------------------------------------------------------------------- */
+.filters {
+  max-width: var(--max-width);
+  margin: 22px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.filter-field select {
+  appearance: none;
+  background: var(--paper-raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B5F52' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 34px 10px 14px;
+  font-size: 14.5px;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.filter-field select:focus-visible { border-color: var(--green-deep); }
+
+/* -------------------------------------------------------------------------
+   Type tabs
+   ------------------------------------------------------------------------- */
+.tabs {
+  max-width: var(--max-width);
+  margin: 22px auto 0;
+  padding: 0 24px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: var(--paper-raised);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  transition: all 0.15s ease;
+}
+
+.tab:hover { border-color: var(--green-line); }
+
+.tab.is-active {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #fff;
+}
+
+.tab .count {
+  font-family: var(--font-data);
+  font-weight: 500;
+  opacity: 0.75;
+  margin-left: 4px;
+}
+
+/* -------------------------------------------------------------------------
+   Sections / results
+   ------------------------------------------------------------------------- */
+.results-shell {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 40px 0 4px;
+}
+
+.section-heading h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.profile-chip {
+  font-family: var(--font-data);
+  font-size: 12.5px;
+  color: var(--green-deep);
+  background: var(--green-soft-bg);
+  border: 1px solid var(--green-line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+.section-sub {
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.recommended-band {
+  background: var(--green-soft-bg);
+  border: 1px solid var(--green-line);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-top: 12px;
+}
+
+.recommended-band .section-heading { margin-top: 0; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 16px 0 8px;
+}
+
+.recommended-band .card-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* -------------------------------------------------------------------------
+   Scheme card
+   ------------------------------------------------------------------------- */
+.scheme-card {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.scheme-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scheme-card__name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.badge {
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.badge--central { color: var(--blue-trust); background: var(--blue-trust-bg); }
+.badge--state { color: var(--tan-state); background: var(--tan-state-bg); }
+.badge--crop { color: var(--leaf-crop); background: var(--leaf-crop-bg); }
+
+.scheme-card__desc {
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.scheme-card__benefit {
+  background: var(--gold-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.scheme-card__benefit .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+
+.scheme-card__benefit .value {
+  font-family: var(--font-data);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+/* eligibility grain meter (signature element) */
+.grain-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grain-meter__stalks {
+  display: flex;
+  gap: 3px;
+}
+
+.grain-meter__label {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.grain-meter__label.is-full { color: var(--green-deep); }
+.grain-meter__label.is-partial { color: var(--warn); }
+
+.eligibility-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eligibility-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.eligibility-list svg { flex: none; margin-top: 1.5px; }
+
+.eligibility-list li.matched svg { color: var(--green-deep); }
+.eligibility-list li.verify svg { color: var(--warn); }
+.eligibility-list li.unmatched svg { color: var(--danger); }
+.eligibility-list li.unmatched { color: var(--ink-faint); }
+
+.scheme-card__footer {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 18px;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn--primary {
+  background: var(--green-deep);
+  color: #fff;
+  width: 100%;
+}
+
+.btn--primary:hover { background: var(--green-deep-hover); }
+
+.btn--apply {
+  background: var(--gold);
+  color: #fff;
+  width: 100%;
+  text-decoration: none;
+}
+
+.btn--apply:hover { background: #8C580C; }
+
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  color: var(--ink-soft);
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  margin: 12px 0 6px;
+}
+
+/* -------------------------------------------------------------------------
+   Modal / details panel
+   ------------------------------------------------------------------------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 36, 32, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 20px;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.modal-overlay[hidden] { display: none; }
+
+.modal {
+  background: var(--paper-raised);
+  border-radius: var(--radius-lg);
+  max-width: 640px;
+  width: 100%;
+  box-shadow: var(--shadow-modal);
+  padding: 32px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+}
+
+.modal-close:hover { background: var(--line); }
+
+.modal__badge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.modal h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  margin: 0 0 4px;
+}
+
+.modal__dept {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  margin: 0 0 22px;
+}
+
+.modal-section {
+  margin-bottom: 22px;
+}
+
+.modal-section h3 {
+  font-family: var(--font-data);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--green-deep);
+  margin: 0 0 8px;
+}
+
+.modal-section p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0;
+}
+
+.modal-section ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.modal__benefit {
+  background: var(--gold-bg);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.modal__benefit .value {
+  font-family: var(--font-data);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.modal__note {
+  background: var(--warn-bg);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: var(--warn);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.modal__note svg { flex: none; margin-top: 2px; }
+
+/* -------------------------------------------------------------------------
+   Responsive
+   ------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .filters { grid-template-columns: repeat(2, 1fr); }
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .filters { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .section-heading { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .modal { padding: 24px; }
+  .page-header { padding-top: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+</style>
 </head>
 <body>
 
@@ -86,7 +699,614 @@
   </div>
 </div>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script>
+  /**
+ * data.js
+ * -----------------------------------------------------------------------
+ * Static scheme + farmer-profile data for the Government Schemes module.
+ *
+ * This file is intentionally kept separate from app.js so it can later be
+ * swapped for a real API response, e.g.
+ *
+ *   GET /api/schemes            -> returns SCHEME_DATA
+ *   GET /api/farmer/profile     -> returns DEFAULT_FARMER_PROFILE
+ *   GET /api/lookups/states     -> returns INDIAN_STATES
+ *
+ * Field names are kept flat and JSON-serialisable on purpose so the exact
+ * same shape can be produced by a Flask/Django view without any reshaping
+ * on the frontend.
+ * -----------------------------------------------------------------------
+ */
+
+const INDIAN_STATES = [
+  "All India", "Andhra Pradesh", "Bihar", "Gujarat", "Haryana", "Karnataka",
+  "Madhya Pradesh", "Maharashtra", "Punjab", "Rajasthan", "Tamil Nadu",
+  "Uttar Pradesh", "West Bengal"
+];
+
+const FARMER_CATEGORIES = ["Marginal Farmer", "Small Farmer", "Other"];
+
+const CROPS = ["Wheat", "Rice", "Potato", "Sugarcane", "Cotton", "Pulses"];
+
+const LAND_SIZE_BUCKETS = [
+  { id: "lt1", label: "< 1 acre", min: 0, max: 1 },
+  { id: "1to2", label: "1–2 acres", min: 1, max: 2 },
+  { id: "2to5", label: "2–5 acres", min: 2, max: 5 },
+  { id: "gt5", label: "> 5 acres", min: 5, max: Infinity }
+];
+
+/**
+ * The signed-in farmer's profile. In production this would come from
+ * the user's saved account details; here it also doubles as the value
+ * driving the filter controls, so changing a filter updates "your
+ * profile" and re-ranks the Recommended section.
+ */
+const DEFAULT_FARMER_PROFILE = {
+  state: "Uttar Pradesh",
+  landSizeAcres: 2.5,
+  category: "Small Farmer",
+  crop: "Wheat"
+};
+
+/**
+ * type: "central" | "state" | "crop"
+ * eligibility.states: ["All India"] or a list of specific states
+ * eligibility.categories: subset of FARMER_CATEGORIES, or ["All"]
+ * eligibility.crops: subset of CROPS, or ["All"]
+ * eligibility.landSize: { min, max } in acres, max: Infinity for "no cap"
+ * eligibility.verifyNote: shown when a criterion can't be auto-confirmed
+ */
+const SCHEME_DATA = [
+  {
+    id: "pm-kisan",
+    name: "PM-KISAN",
+    type: "central",
+    department: "Ministry of Agriculture & Farmers Welfare",
+    shortDescription: "Direct income support for eligible farmer families, paid straight to their bank account.",
+    objective: "To supplement the financial needs of land-holding farmer families in procuring inputs for healthy crop growth and ensuring proper crop yields.",
+    benefitSummary: "₹6,000/year",
+    benefitDetail: "₹6,000 per year, released in three equal instalments of ₹2,000 every four months, transferred directly to the farmer's bank account.",
+    eligibility: {
+      states: ["All India"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["All"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: "Land records must be seeded with Aadhaar for automatic verification."
+    },
+    documents: ["Aadhaar card", "Land ownership papers / khatauni", "Bank passbook", "Passport-size photo"],
+    applicationProcess: "Register on the PM-KISAN portal or through the local Common Service Centre (CSC). Fill in Aadhaar, land, and bank details, then submit for verification by the state nodal officer.",
+    importantNotes: "Landholding families where any member is an income-tax payee or holds a constitutional post are not eligible.",
+    officialUrl: "https://pmkisan.gov.in"
+  },
+  {
+    id: "pmfby",
+    name: "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    type: "central",
+    department: "Ministry of Agriculture & Farmers Welfare",
+    shortDescription: "Low-premium crop insurance that protects farmers against yield loss from natural calamities, pests, and disease.",
+    objective: "To provide comprehensive insurance cover against crop failure, stabilising farmer income and encouraging the adoption of modern farming practices.",
+    benefitSummary: "Up to full sum insured on crop loss",
+    benefitDetail: "Farmers pay a maximum premium of 2% for Kharif crops, 1.5% for Rabi crops, and 5% for commercial/horticultural crops; the rest is subsidised. Claim payout is proportional to the assessed loss.",
+    eligibility: {
+      states: ["All India"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["Wheat", "Rice", "Cotton", "Pulses"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: "Notified crop and season for your district must be confirmed with your local agriculture office."
+    },
+    documents: ["Aadhaar card", "Land records", "Bank passbook", "Sowing certificate (for loanee farmers, this is auto-filed by the bank)"],
+    applicationProcess: "Apply through your bank if you have a crop loan (enrolment is automatic), or directly via the National Crop Insurance Portal / nearest CSC before the cut-off date for your crop season.",
+    importantNotes: "Enrolment closes before each sowing season — check the cut-off date for your district and crop.",
+    officialUrl: "https://pmfby.gov.in"
+  },
+  {
+    id: "kcc",
+    name: "Kisan Credit Card (KCC)",
+    type: "central",
+    department: "Department of Financial Services, Ministry of Finance",
+    shortDescription: "Affordable, flexible credit for crop production, post-harvest expenses, and allied farm activities.",
+    objective: "To give farmers timely access to short-term credit at low interest, reducing dependence on informal moneylenders.",
+    benefitSummary: "Credit up to ₹3 lakh at 4% interest*",
+    benefitDetail: "Interest subvention brings the effective rate to 4% per annum on loans up to ₹3 lakh for farmers who repay on time, with a flexible repayment schedule matched to the crop cycle.",
+    eligibility: {
+      states: ["All India"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["All"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: "Final loan limit depends on your bank's assessment of land and cropping pattern."
+    },
+    documents: ["Aadhaar card", "Land ownership documents", "Bank account", "Passport-size photo"],
+    applicationProcess: "Apply at any nearby bank branch (public, private, or cooperative) or online via the bank's KCC portal. Most banks issue the card within 2 weeks of document verification.",
+    importantNotes: "Also covers animal husbandry and fisheries activities under an extended KCC scheme.",
+    officialUrl: "https://www.myscheme.gov.in/schemes/kcc"
+  },
+  {
+    id: "soil-health-card",
+    name: "Soil Health Card Scheme",
+    type: "central",
+    department: "Ministry of Agriculture & Farmers Welfare",
+    shortDescription: "Free soil testing with crop-wise fertiliser recommendations to improve yield and cut input cost.",
+    objective: "To promote soil-test-based, balanced use of fertilisers so farmers get better yield at lower input cost.",
+    benefitSummary: "Free soil test + fertiliser advisory",
+    benefitDetail: "A free Soil Health Card every 2 years with nutrient status and crop-wise fertiliser/lime recommendations for your specific plot.",
+    eligibility: {
+      states: ["All India"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["All"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: null
+    },
+    documents: ["Aadhaar card", "Land records"],
+    applicationProcess: "Contact your local Krishi Vigyan Kendra (KVK) or block agriculture office to have your soil sample collected and tested free of cost.",
+    importantNotes: "Card is reissued every 2 years — testing again after each cycle keeps recommendations accurate.",
+    officialUrl: "https://soilhealth.dac.gov.in"
+  },
+  {
+    id: "up-kisan-durghatna",
+    name: "UP Mukhyamantri Kisan Evam Sarvhit Bima Yojana",
+    type: "state",
+    department: "Uttar Pradesh Department of Agriculture",
+    shortDescription: "Accident insurance cover for farmers and farm labourers registered in Uttar Pradesh.",
+    objective: "To provide financial protection to farming families in Uttar Pradesh in the event of accidental death or disability of the earning farm member.",
+    benefitSummary: "Up to ₹5 lakh accident cover",
+    benefitDetail: "One-time compensation of up to ₹5 lakh to the nominee in case of accidental death, with graded compensation for permanent or partial disability.",
+    eligibility: {
+      states: ["Uttar Pradesh"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["All"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: "Residency and land record must be verified at the tehsil office."
+    },
+    documents: ["Aadhaar card", "UP domicile/residence proof", "Land records", "Bank passbook"],
+    applicationProcess: "Apply through the UP Agriculture Department portal or at the local tehsil/block office with domicile and land proof.",
+    importantNotes: "Only available to farmers with a valid Uttar Pradesh land record — not portable to other states.",
+    officialUrl: "https://upagriculture.com"
+  },
+  {
+    id: "up-sugarcane-subsidy",
+    name: "UP Sugarcane Development Scheme",
+    type: "state",
+    department: "Uttar Pradesh Sugarcane Development Department",
+    shortDescription: "Subsidised sugarcane seed, drip irrigation, and mechanisation support for cane growers in UP.",
+    objective: "To raise sugarcane productivity and quality in Uttar Pradesh through subsidised inputs and modern cultivation practices.",
+    benefitSummary: "Up to 50% subsidy on inputs",
+    benefitDetail: "Subsidy of 40–50% on certified seed, drip irrigation sets, and small farm machinery specific to sugarcane cultivation, capped per hectare.",
+    eligibility: {
+      states: ["Uttar Pradesh"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["Sugarcane"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: "Cane area must be registered with the local sugar mill / cane society."
+    },
+    documents: ["Aadhaar card", "Land records", "Cane society (Sahkari Ganna Samiti) registration"],
+    applicationProcess: "Apply through your local cane society (Ganna Samiti) or the UP Cane Department's e-ganna portal.",
+    importantNotes: "Subsidy is disbursed after field verification by the cane department inspector.",
+    officialUrl: "https://caneup.in"
+  },
+  {
+    id: "nfsm-wheat",
+    name: "National Food Security Mission – Wheat",
+    type: "crop",
+    department: "Ministry of Agriculture & Farmers Welfare",
+    shortDescription: "Support for wheat growers to raise productivity through better seed, tools, and demonstrations.",
+    objective: "To increase wheat production and productivity through area expansion, high-yield seed distribution, and farm-level demonstrations.",
+    benefitSummary: "Seed & input subsidy for wheat",
+    benefitDetail: "Subsidised certified wheat seed (up to 50% of cost), support for micro-nutrients, and free cropping demonstrations on farmer fields.",
+    eligibility: {
+      states: ["All India"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["Wheat"],
+      landSize: { min: 0, max: 5 },
+      verifyNote: "Only applicable in districts notified under the Mission for the current season."
+    },
+    documents: ["Aadhaar card", "Land records", "Bank passbook"],
+    applicationProcess: "Apply through the district agriculture office during the seed distribution window announced before the Rabi sowing season.",
+    importantNotes: "Priority is given to marginal and small farmers with less than 5 acres of land.",
+    officialUrl: "https://nfsm.gov.in"
+  },
+  {
+    id: "rkvy-potato-cluster",
+    name: "RKVY Potato Cluster Development",
+    type: "crop",
+    department: "Rashtriya Krishi Vikas Yojana, Ministry of Agriculture",
+    shortDescription: "Cluster-based support for potato growers, from cold-storage linkage to certified seed.",
+    objective: "To develop potato cultivation clusters with better seed, storage, and market linkage for higher farmer income.",
+    benefitSummary: "Cluster subsidy + cold-storage linkage",
+    benefitDetail: "Subsidy on certified potato seed and part-funding for shared cold-storage access within designated potato clusters.",
+    eligibility: {
+      states: ["Uttar Pradesh", "West Bengal", "Punjab", "Bihar"],
+      categories: ["Marginal Farmer", "Small Farmer", "Other"],
+      crops: ["Potato"],
+      landSize: { min: 0, max: Infinity },
+      verifyNote: "Your village must fall within a notified potato cluster."
+    },
+    documents: ["Aadhaar card", "Land records", "Cluster/FPO membership proof"],
+    applicationProcess: "Apply through your local Farmer Producer Organisation (FPO) or the district horticulture office managing the cluster.",
+    importantNotes: "Benefits are routed through the cluster's FPO rather than paid individually.",
+    officialUrl: "https://rkvy.nic.in"
+  }
+];
+
+</script>
+<script>
+  /**
+ * app.js
+ * -----------------------------------------------------------------------
+ * All rendering + interaction logic for the Government Schemes module.
+ * Reads from SCHEME_DATA / DEFAULT_FARMER_PROFILE (data.js). Nothing here
+ * calls an external API — when a backend exists, replace the SCHEME_DATA
+ * reference below with a fetch() to /api/schemes and re-render on load.
+ * -----------------------------------------------------------------------
+ */
+
+const state = {
+  profile: { ...DEFAULT_FARMER_PROFILE },
+  query: "",
+  activeType: "all" // "all" | "central" | "state" | "crop"
+};
+
+const TYPE_LABEL = { central: "Central Scheme", state: "State Scheme", crop: "Crop-Specific" };
+
+/* ---------------------------- icon helpers ---------------------------- */
+
+const icon = {
+  search: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  check: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  warn: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>`,
+  cross: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  star: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.9 5.9 21.1l1.4-6.8-5.1-4.7 6.9-.8L12 2.5z"/></svg>`,
+  external: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+  grainFull: `<svg width="12" height="18" viewBox="0 0 12 18" fill="none"><path d="M6 1c3 3.5 5 6.7 5 9.5A5 5 0 0 1 1 10.5C1 7.7 3 4.5 6 1z" fill="var(--green-deep)"/><line x1="6" y1="11" x2="6" y2="17" stroke="var(--green-deep)" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  grainVerify: `<svg width="12" height="18" viewBox="0 0 12 18" fill="none"><path d="M6 1c3 3.5 5 6.7 5 9.5A5 5 0 0 1 1 10.5C1 7.7 3 4.5 6 1z" fill="var(--warn)" fill-opacity="0.35"/><line x1="6" y1="11" x2="6" y2="17" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  grainEmpty: `<svg width="12" height="18" viewBox="0 0 12 18" fill="none"><path d="M6 1c3 3.5 5 6.7 5 9.5A5 5 0 0 1 1 10.5C1 7.7 3 4.5 6 1z" fill="none" stroke="var(--ink-faint)" stroke-width="1.3"/><line x1="6" y1="11" x2="6" y2="17" stroke="var(--ink-faint)" stroke-width="1.4" stroke-linecap="round"/></svg>`
+};
+
+/* ------------------------- eligibility engine -------------------------- */
+
+/**
+ * Compares a scheme's eligibility rules against the current farmer profile.
+ * Returns an array of { label, status } where status is
+ * "matched" | "verify" | "unmatched", plus a summary count.
+ */
+function evaluateEligibility(scheme, profile) {
+  const rules = scheme.eligibility;
+  const checks = [];
+
+  // State
+  const stateOk = rules.states.includes("All India") || rules.states.includes(profile.state);
+  checks.push({ label: stateOk ? "State matched" : `Not available in ${profile.state}`, status: stateOk ? "matched" : "unmatched" });
+
+  // Farmer category
+  const categoryOk = rules.categories.includes("All") || rules.categories.includes(profile.category);
+  checks.push({ label: categoryOk ? "Farmer category matched" : "Farmer category not covered", status: categoryOk ? "matched" : "unmatched" });
+
+  // Land size
+  const landOk = profile.landSizeAcres >= rules.landSize.min && profile.landSizeAcres <= rules.landSize.max;
+  checks.push({ label: landOk ? "Land criteria matched" : "Land size outside scheme limit", status: landOk ? "matched" : "unmatched" });
+
+  // Crop (only relevant if scheme restricts by crop)
+  if (!rules.crops.includes("All")) {
+    const cropOk = rules.crops.includes(profile.crop);
+    checks.push({ label: cropOk ? `Crop matched (${profile.crop})` : `Not listed for ${profile.crop}`, status: cropOk ? "matched" : "unmatched" });
+  }
+
+  // Verification note downgrades one matched item to "verify" status,
+  // since some criteria (e.g. Aadhaar-seeded land records) can't be
+  // confirmed automatically from profile data alone.
+  if (rules.verifyNote) {
+    checks.push({ label: rules.verifyNote, status: "verify" });
+  }
+
+  const matched = checks.filter(c => c.status === "matched").length;
+  const verify = checks.filter(c => c.status === "verify").length;
+  const total = checks.length;
+
+  return { checks, matched, verify, total, score: matched + verify * 0.5 };
+}
+
+/* ------------------------------ filtering ------------------------------ */
+
+function getFilteredSchemes() {
+  const q = state.query.trim().toLowerCase();
+
+  return SCHEME_DATA.filter(scheme => {
+    if (state.activeType !== "all" && scheme.type !== state.activeType) return false;
+
+    if (!q) return true;
+    const haystack = [
+      scheme.name,
+      scheme.shortDescription,
+      scheme.benefitSummary,
+      ...scheme.eligibility.crops
+    ].join(" ").toLowerCase();
+    return haystack.includes(q);
+  });
+}
+
+function getRecommended(schemes) {
+  return [...schemes]
+    .map(s => ({ scheme: s, evalResult: evaluateEligibility(s, state.profile) }))
+    .filter(r => r.evalResult.matched === r.evalResult.total - (r.evalResult.verify))
+    .sort((a, b) => b.evalResult.score - a.evalResult.score)
+    .slice(0, 3)
+    .map(r => r.scheme);
+}
+
+/* ------------------------------ rendering ------------------------------- */
+
+function grainMeterHTML(evalResult) {
+  const stalks = [];
+  for (let i = 0; i < evalResult.matched; i++) stalks.push(icon.grainFull);
+  for (let i = 0; i < evalResult.verify; i++) stalks.push(icon.grainVerify);
+  const empty = evalResult.total - evalResult.matched - evalResult.verify;
+  for (let i = 0; i < empty; i++) stalks.push(icon.grainEmpty);
+
+  const isFull = evalResult.matched === evalResult.total;
+  const isPartial = !isFull && evalResult.matched > 0;
+  const labelClass = isFull ? "is-full" : isPartial ? "is-partial" : "";
+  const labelText = isFull ? "Fully matches your profile" : `${evalResult.matched}/${evalResult.total} criteria matched`;
+
+  return `
+    <div class="grain-meter">
+      <div class="grain-meter__stalks">${stalks.join("")}</div>
+      <span class="grain-meter__label ${labelClass}">${labelText}</span>
+    </div>
+  `;
+}
+
+function eligibilityListHTML(checks) {
+  return `
+    <ul class="eligibility-list">
+      ${checks.map(c => `
+        <li class="${c.status === "matched" ? "matched" : c.status === "verify" ? "verify" : "unmatched"}">
+          ${c.status === "matched" ? icon.check : c.status === "verify" ? icon.warn : icon.cross}
+          <span>${c.label}</span>
+        </li>
+      `).join("")}
+    </ul>
+  `;
+}
+
+function schemeCardHTML(scheme) {
+  const evalResult = evaluateEligibility(scheme, state.profile);
+  return `
+    <article class="scheme-card" data-id="${scheme.id}">
+      <div class="scheme-card__top">
+        <h3 class="scheme-card__name">${scheme.name}</h3>
+        <span class="badge badge--${scheme.type}">${TYPE_LABEL[scheme.type]}</span>
+      </div>
+      <p class="scheme-card__desc">${scheme.shortDescription}</p>
+      <div class="scheme-card__benefit">
+        <p class="label">Benefit</p>
+        <p class="value">${scheme.benefitSummary}*</p>
+      </div>
+      ${grainMeterHTML(evalResult)}
+      ${eligibilityListHTML(evalResult.checks)}
+      <div class="scheme-card__footer">
+        <button class="btn btn--primary" data-view-details="${scheme.id}">View Details</button>
+      </div>
+    </article>
+  `;
+}
+
+function renderProfileChip() {
+  const p = state.profile;
+  return `${p.state} • ${p.landSizeAcres} Acres • ${p.category} • ${p.crop}`;
+}
+
+function renderCounts(schemes) {
+  const counts = { all: SCHEME_DATA.length, central: 0, state: 0, crop: 0 };
+  SCHEME_DATA.forEach(s => counts[s.type]++);
+  document.querySelectorAll(".tab").forEach(tab => {
+    const type = tab.dataset.type;
+    tab.querySelector(".count").textContent = counts[type];
+  });
+}
+
+function render() {
+  const filtered = getFilteredSchemes();
+  const recommended = getRecommended(filtered);
+  const recommendedIds = new Set(recommended.map(s => s.id));
+  const rest = filtered.filter(s => !recommendedIds.has(s.id));
+
+  // Recommended band
+  const recBand = document.getElementById("recommendedBand");
+  if (recommended.length === 0) {
+    recBand.style.display = "none";
+  } else {
+    recBand.style.display = "";
+    document.getElementById("recommendedProfileChip").textContent = renderProfileChip();
+    document.getElementById("recommendedGrid").innerHTML = recommended.map(schemeCardHTML).join("");
+  }
+
+  // All results
+  const grid = document.getElementById("resultsGrid");
+  const emptyState = document.getElementById("emptyState");
+  const resultsHeading = document.getElementById("resultsHeading");
+
+  resultsHeading.textContent = state.activeType === "all"
+    ? "All Schemes"
+    : TYPE_LABEL[state.activeType] + "s";
+
+  if (rest.length === 0 && recommended.length === 0) {
+    grid.innerHTML = "";
+    emptyState.style.display = "";
+  } else if (rest.length === 0) {
+    grid.innerHTML = "";
+    emptyState.style.display = "none";
+  } else {
+    emptyState.style.display = "none";
+    grid.innerHTML = rest.map(schemeCardHTML).join("");
+  }
+
+  renderCounts(filtered);
+}
+
+/* -------------------------------- modal --------------------------------- */
+
+function openModal(schemeId) {
+  const scheme = SCHEME_DATA.find(s => s.id === schemeId);
+  if (!scheme) return;
+  const evalResult = evaluateEligibility(scheme, state.profile);
+
+  document.getElementById("modalBody").innerHTML = `
+    <div class="modal__badge-row">
+      <span class="badge badge--${scheme.type}">${TYPE_LABEL[scheme.type]}</span>
+    </div>
+    <h2>${scheme.name}</h2>
+    <p class="modal__dept">${scheme.department}</p>
+
+    <div class="modal-section">
+      <h3>Objective</h3>
+      <p>${scheme.objective}</p>
+    </div>
+
+    <div class="modal-section">
+      <h3>Benefits</h3>
+      <div class="modal__benefit">
+        <div class="value">${scheme.benefitSummary}*</div>
+        <p style="margin-top:6px;">${scheme.benefitDetail}</p>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h3>Eligibility for your profile</h3>
+      ${grainMeterHTML(evalResult)}
+      <div style="height:8px;"></div>
+      ${eligibilityListHTML(evalResult.checks)}
+    </div>
+
+    <div class="modal-section">
+      <h3>Required Documents</h3>
+      <ul>${scheme.documents.map(d => `<li>${d}</li>`).join("")}</ul>
+    </div>
+
+    <div class="modal-section">
+      <h3>Application Process</h3>
+      <p>${scheme.applicationProcess}</p>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal__note">
+        ${icon.warn}
+        <span>${scheme.importantNotes}</span>
+      </div>
+    </div>
+
+    <a class="btn btn--apply" href="${scheme.officialUrl}" target="_blank" rel="noopener noreferrer">
+      Apply Now on Official Portal ${icon.external}
+    </a>
+  `;
+
+  document.getElementById("modalOverlay").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  document.getElementById("modalOverlay").hidden = true;
+  document.body.style.overflow = "";
+}
+
+/* ------------------------------- wiring --------------------------------- */
+
+function populateFilterOptions() {
+  const stateSelect = document.getElementById("filterState");
+  INDIAN_STATES.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    stateSelect.appendChild(opt);
+  });
+  stateSelect.value = state.profile.state;
+
+  const categorySelect = document.getElementById("filterCategory");
+  FARMER_CATEGORIES.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    categorySelect.appendChild(opt);
+  });
+  categorySelect.value = state.profile.category;
+
+  const cropSelect = document.getElementById("filterCrop");
+  CROPS.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    cropSelect.appendChild(opt);
+  });
+  cropSelect.value = state.profile.crop;
+
+  const landSelect = document.getElementById("filterLand");
+  LAND_SIZE_BUCKETS.forEach(b => {
+    const opt = document.createElement("option");
+    opt.value = b.id;
+    opt.textContent = b.label;
+    landSelect.appendChild(opt);
+  });
+  const currentBucket = LAND_SIZE_BUCKETS.find(b => state.profile.landSizeAcres >= b.min && state.profile.landSizeAcres <= b.max);
+  if (currentBucket) landSelect.value = currentBucket.id;
+}
+
+function init() {
+  populateFilterOptions();
+  render();
+
+  document.getElementById("searchInput").addEventListener("input", e => {
+    state.query = e.target.value;
+    render();
+  });
+
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("is-active"));
+      tab.classList.add("is-active");
+      state.activeType = tab.dataset.type;
+      render();
+    });
+  });
+
+  document.getElementById("filterState").addEventListener("change", e => {
+    state.profile.state = e.target.value;
+    render();
+  });
+
+  document.getElementById("filterCategory").addEventListener("change", e => {
+    state.profile.category = e.target.value;
+    render();
+  });
+
+  document.getElementById("filterCrop").addEventListener("change", e => {
+    state.profile.crop = e.target.value;
+    render();
+  });
+
+  document.getElementById("filterLand").addEventListener("change", e => {
+    const bucket = LAND_SIZE_BUCKETS.find(b => b.id === e.target.value);
+    if (bucket) {
+      // use the midpoint of the bucket (capped for the open-ended ">5 acres" case)
+      state.profile.landSizeAcres = bucket.max === Infinity ? bucket.min + 2 : (bucket.min + bucket.max) / 2;
+    }
+    render();
+  });
+
+  document.body.addEventListener("click", e => {
+    const trigger = e.target.closest("[data-view-details]");
+    if (trigger) openModal(trigger.dataset.viewDetails);
+  });
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalOverlay").addEventListener("click", e => {
+    if (e.target.id === "modalOverlay") closeModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
 </body>
 </html>
